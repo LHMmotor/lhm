@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>โล้วเฮงหมง — แคตตาล็อกรถมอเตอร์ไซค์</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&family=Kanit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--g:#00B900;--gd:#009500;--gl:#E8F9E8;--red:#E8193C;--gold:#F5A300;--ay:#1565C0;--ayl:#E3F2FD;--dark:#1A1A1A;--mid:#666;--r:13px}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:'Sarabun',sans-serif;background:#E8E8E8;color:var(--dark);max-width:430px;margin:0 auto;min-height:100vh;padding-bottom:72px}
+.hdr{background:var(--g);padding:11px 14px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:60}
+/* hdr-logo removed */
+.hdr-txt h1{font-family:'Kanit',sans-serif;font-size:14px;font-weight:700;color:#fff;line-height:1}
+.hdr-txt p{font-size:10px;color:rgba(255,255,255,.85);margin-top:1px}
+.hdr-badge{margin-left:auto;background:var(--red);color:#fff;font-family:'Kanit',sans-serif;font-size:10px;font-weight:700;padding:3px 8px;border-radius:20px;white-space:nowrap;flex-shrink:0}
+.search-wrap{padding:9px 11px 6px;background:#fff;border-bottom:1px solid #EEE;display:flex;gap:7px}
+.s-box{flex:1;display:flex;align-items:center;background:#F2F2F2;border-radius:9px;padding:0 10px;gap:7px}
+.s-box input{flex:1;border:none;background:transparent;padding:9px 0;font-family:'Sarabun',sans-serif;font-size:13px;color:var(--dark);outline:none}
+.s-box input::placeholder{color:#BBB}
+.s-box svg{width:14px;height:14px;color:#BBB;flex-shrink:0}
+.sort-btn{padding:0 11px;background:#F2F2F2;border:none;border-radius:9px;font-family:'Kanit',sans-serif;font-size:12px;color:#666;cursor:pointer;white-space:nowrap}
+.brand-tabs{display:flex;background:#fff;border-bottom:2px solid #EEE;overflow-x:auto;-ms-overflow-style:none;scrollbar-width:none}
+.brand-tabs::-webkit-scrollbar{display:none}
+.btab{flex:0 0 auto;padding:10px 16px;font-family:'Kanit',sans-serif;font-size:13px;font-weight:600;color:#AAA;border:none;background:transparent;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px;white-space:nowrap}
+.btab.on{color:var(--g);border-bottom-color:var(--g)}
+.btab.honda.on{color:#CC0000;border-bottom-color:#CC0000}
+.btab.yamaha.on{color:#0033BB;border-bottom-color:#0033BB}
+.cc-row{display:flex;gap:5px;padding:8px 11px 7px;overflow-x:auto;-ms-overflow-style:none;scrollbar-width:none;background:#FAFAFA;border-bottom:1px solid #EEE}
+.cc-row::-webkit-scrollbar{display:none}
+.cctag{padding:5px 12px;border-radius:20px;border:1.5px solid #DDD;background:#fff;font-family:'Kanit',sans-serif;font-size:12px;font-weight:600;color:#888;white-space:nowrap;cursor:pointer;flex-shrink:0;transition:all .15s}
+.cctag.on{border-color:var(--g);background:var(--gl);color:#005A00}
+.count-bar{padding:5px 13px;font-size:11px;color:#999;background:#fff;border-bottom:1px solid #EEE;display:flex;justify-content:space-between;align-items:center}
+.count-bar b{color:var(--dark);font-weight:700}
+.cards{padding:7px 9px}
+.card{background:#fff;border-radius:var(--r);margin-bottom:9px;overflow:hidden;border:1.5px solid transparent;display:none}
+.card.vis{display:block}
+.card-top{display:flex;cursor:pointer}
+.card-img{width:100px;flex-shrink:0;background:#F6F6F6;display:flex;align-items:center;justify-content:center;padding:8px 4px;min-height:80px;position:relative;overflow:hidden}
+.c-slider{width:100%;height:100%;position:relative;overflow:hidden;cursor:grab}
+.c-slider:active{cursor:grabbing}
+.c-slides{display:flex;transition:transform .25s ease;height:100%}
+.c-slide{flex:0 0 100%;display:flex;align-items:center;justify-content:center}
+.c-slide img{width:90px;height:60px;object-fit:contain}
+.c-dots{position:absolute;bottom:3px;left:0;right:0;display:flex;justify-content:center;gap:3px}
+.c-dot{width:5px;height:5px;border-radius:50%;background:rgba(0,0,0,.2);cursor:pointer;flex-shrink:0;transition:background .15s}
+.c-dot.on{background:var(--g)}
+.ev-tag{position:absolute;top:5px;left:5px;background:var(--g);color:#fff;font-size:9px;font-weight:700;padding:1px 5px;border-radius:3px;font-family:'Kanit',sans-serif}
+.ay-tag{position:absolute;top:5px;left:5px;background:var(--ay);color:#fff;font-size:9px;font-weight:700;padding:1px 5px;border-radius:3px;font-family:'Kanit',sans-serif}
+.card-body{flex:1;padding:9px 10px 7px}
+.bbadge{display:inline-flex;align-items:center;font-size:9px;font-weight:700;padding:2px 6px;border-radius:3px;margin-bottom:3px}
+.bbadge.h{background:#FFE8E8;color:#A00}
+.bbadge.y{background:#E8ECFF;color:#004}
+.bbadge.cc{background:#F0F0F0;color:#555;margin-left:3px}
+.bbadge.ay{background:var(--ayl);color:var(--ay);margin-left:3px}
+.cname{font-family:'Kanit',sans-serif;font-size:13px;font-weight:700;line-height:1.25;color:var(--dark)}
+.ccode{font-size:10px;color:#BBB;margin-top:1px;font-family:monospace}
+.ccolors{font-size:10px;color:#AAA;margin-top:2px;line-height:1.3}
+.price-row{display:flex;align-items:center;gap:5px;margin-top:6px;flex-wrap:wrap}
+.price-chip{font-family:'Kanit',sans-serif;font-size:12px;font-weight:700;padding:3px 8px;border-radius:6px}
+.price-chip.ct{background:var(--gl);color:#004A00}
+.price-chip.ay{background:var(--ayl);color:var(--ay)}
+.price-ct{font-size:11px;color:#888;font-family:'Kanit',sans-serif;font-weight:600}
+.term-row{display:flex;gap:3px;padding:7px 9px;border-top:1px solid #F5F5F5;flex-wrap:wrap}
+.trm{flex:1;min-width:36px;padding:5px 2px;border-radius:7px;border:1.5px solid #E0E0E0;background:#fff;font-family:'Kanit',sans-serif;font-size:11px;font-weight:600;color:#888;cursor:pointer;text-align:center;transition:all .15s}
+.trm.on{border-color:var(--g);background:var(--gl);color:#005000}
+.trm.ay-on{border-color:var(--ay);background:var(--ayl);color:var(--ay)}
+.ibar{border-radius:0 0 10px 10px;padding:7px 11px;display:none;align-items:center;justify-content:space-between}
+.ibar.ct-bar{background:var(--g)}
+.ibar.ay-bar{background:var(--ay)}
+.ibar.show{display:flex}
+.ibar-l{color:#fff}
+.ibar-l .inum{font-family:'Kanit',sans-serif;font-size:21px;font-weight:800;line-height:1}
+.ibar-l .ilbl{font-size:10px;opacity:.85;margin-top:1px}
+.ibar-btn{background:rgba(255,255,255,.22);color:#fff;border:none;border-radius:7px;padding:5px 10px;font-family:'Kanit',sans-serif;font-size:11px;font-weight:600;cursor:pointer}
+.gstrip{padding:6px 9px 8px;border-top:1px solid #F0F0F0;display:none;flex-wrap:wrap;gap:4px}
+.gstrip.show{display:flex}
+.gtag{display:flex;align-items:center;gap:3px;background:#FFF9E6;border:1px solid #F0C000;border-radius:5px;padding:3px 7px;font-size:10px;color:#7A5500;cursor:pointer}
+.gtag:hover{background:#FFF0CC}
+.gadd{display:flex;align-items:center;gap:3px;background:#fff;border:1.5px dashed #CCC;border-radius:5px;padding:3px 7px;font-size:10px;color:#999;cursor:pointer}
+.gadd:hover{border-color:var(--g);color:var(--g)}
+/* SHEET */
+.ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:100;align-items:flex-end;justify-content:center}
+.ov.open{display:flex;animation:fi .2s}
+@keyframes fi{from{opacity:0}to{opacity:1}}
+.sheet{background:#fff;width:100%;max-width:430px;border-radius:18px 18px 0 0;padding-bottom:28px;animation:su .27s cubic-bezier(.32,.72,0,1);max-height:94vh;overflow-y:auto}
+@keyframes su{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.sh-hnd{width:32px;height:4px;background:#DDD;border-radius:2px;margin:11px auto 0}
+.sh-top{padding:12px 15px 10px;border-bottom:1px solid #F0F0F0;display:flex;align-items:center;gap:10px}
+.sh-img{width:62px;height:46px;background:#F5F5F5;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.sh-info h2{font-family:'Kanit',sans-serif;font-size:14px;font-weight:700;line-height:1.2}
+.sh-code-lbl{font-size:10px;color:#BBB;font-family:monospace;margin-top:1px}
+.sh-info p{font-size:11px;color:var(--mid);margin-top:2px}
+.x-btn{margin-left:auto;width:26px;height:26px;background:#F0F0F0;border:none;border-radius:50%;cursor:pointer;font-size:14px;color:#666;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+/* finance badge in sheet */
+.fin-badge{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:20px;font-family:'Kanit',sans-serif;font-size:11px;font-weight:700;margin-bottom:12px}
+.fin-badge.ct-badge{background:var(--gl);color:#004A00}
+.fin-badge.ay-badge{background:var(--ayl);color:var(--ay)}
+.sh-body{padding:14px 15px}
+.ltog{display:flex;background:#F5F5F5;border-radius:8px;padding:3px;margin-bottom:13px}
+.lbtn{flex:1;padding:6px;border:none;background:transparent;border-radius:6px;font-family:'Kanit',sans-serif;font-size:12px;font-weight:600;color:#999;cursor:pointer}
+.lbtn.on{background:#fff;color:var(--dark);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.tgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:13px}
+.tgbtn{padding:10px 4px;border-radius:9px;border:1.5px solid #E0E0E0;background:#fff;cursor:pointer;text-align:center;transition:all .15s}
+.tgbtn.ct-on{border-color:var(--g);background:var(--gl)}
+.tgbtn.ay-on{border-color:var(--ay);background:var(--ayl)}
+.tgbtn .tn{font-family:'Kanit',sans-serif;font-size:16px;font-weight:700;color:var(--dark)}
+.tgbtn.ct-on .tn{color:#004A00}
+.tgbtn.ay-on .tn{color:var(--ay)}
+.tgbtn .td{font-size:10px;color:#999;margin-top:1px}
+.tgbtn.ct-on .td,.tgbtn.ay-on .td{color:inherit;opacity:.8}
+.tgbtn .tr{font-size:9px;color:#CCC;margin-top:1px}
+.tgbtn.ct-on .tr,.tgbtn.ay-on .tr{opacity:.7}
+.ig{margin-bottom:13px}
+.ig label{display:block;font-size:12px;font-weight:600;color:var(--mid);margin-bottom:5px}
+.ir{display:flex;gap:5px}
+.if{flex:1;padding:9px 12px;border:1.5px solid #E0E0E0;border-radius:8px;font-family:'Sarabun',sans-serif;font-size:14px;color:var(--dark);outline:none;-moz-appearance:textfield}
+.if::-webkit-outer-spin-button,.if::-webkit-inner-spin-button{-webkit-appearance:none}
+.if:focus{border-color:var(--g)}
+.iu{padding:9px 12px;background:#F5F5F5;border:1.5px solid #E0E0E0;border-radius:8px;font-size:12px;color:var(--mid)}
+.qbtns{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}
+.qbtn{padding:4px 9px;border-radius:6px;border:1.5px solid #DDD;background:#fff;font-size:11px;font-weight:600;color:#666;cursor:pointer}
+.qbtn:hover{border-color:var(--g);color:var(--gd);background:var(--gl)}
+/* result */
+.rc{border-radius:12px;padding:14px 15px;color:#fff;display:none;margin-bottom:12px}
+.rc.ct-rc{background:var(--g)}
+.rc.ay-rc{background:var(--ay)}
+.rc.show{display:block;animation:pop .22s cubic-bezier(.34,1.56,.64,1)}
+@keyframes pop{from{transform:scale(.95);opacity:0}to{transform:scale(1);opacity:1}}
+.rc-hdr{display:flex;align-items:flex-end;gap:5px;margin-bottom:10px}
+.rc-hdr .rn{font-family:'Kanit',sans-serif;font-size:44px;font-weight:900;line-height:1}
+.rc-hdr .ru{font-size:14px;opacity:.85;margin-bottom:6px}
+.rg{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.ri{background:rgba(255,255,255,.18);border-radius:7px;padding:7px 10px}
+.ri .rl{font-size:10px;opacity:.8;margin-bottom:2px}
+.ri .rv{font-family:'Kanit',sans-serif;font-size:14px;font-weight:700}
+.rc-note{font-size:10px;opacity:.7;margin-top:8px;line-height:1.5}
+.mpre{background:#F5F5F5;border-radius:10px;padding:12px;font-size:12px;line-height:1.8;color:var(--dark);display:none;white-space:pre-wrap;position:relative;margin-bottom:11px}
+.mpre.show{display:block}
+.cpfab{position:absolute;top:8px;right:8px;background:var(--g);color:#fff;border:none;border-radius:6px;padding:4px 9px;font-size:11px;font-weight:600;cursor:pointer;font-family:'Kanit',sans-serif}
+.shrbtn{width:100%;padding:13px;color:#fff;border:none;border-radius:10px;font-family:'Kanit',sans-serif;font-size:15px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px}
+.shrbtn.ct-btn{background:var(--g)}
+.shrbtn.ay-btn{background:var(--ay)}
+.gi-item{display:flex;align-items:center;gap:9px;padding:9px 0;border-bottom:1px solid #F0F0F0}
+.gi-item img{width:40px;height:40px;border-radius:7px;object-fit:cover;border:1px solid #EEE;flex-shrink:0}
+.gi-nm{flex:1;font-size:13px}
+.gi-del{background:none;border:none;color:#CCC;cursor:pointer;font-size:16px;padding:3px}
+.gi-del:hover{color:var(--red)}
+.ag-row{display:flex;gap:7px;margin-top:11px}
+.ag-inp{flex:1;padding:8px 11px;border:1.5px solid #E0E0E0;border-radius:8px;font-family:'Sarabun',sans-serif;font-size:13px;outline:none}
+.ag-inp:focus{border-color:var(--g)}
+.ag-go{padding:8px 14px;background:var(--g);color:#fff;border:none;border-radius:8px;font-family:'Kanit',sans-serif;font-size:13px;font-weight:600;cursor:pointer}
+.up-area{border:2px dashed #DDD;border-radius:9px;padding:13px;text-align:center;color:#AAA;cursor:pointer;margin-top:9px;font-size:12px}
+.up-area:hover{border-color:var(--g);color:var(--g)}
+.up-area input{display:none}
+.bnav{position:fixed;bottom:0;width:100%;max-width:430px;background:#fff;border-top:1px solid #EEE;display:flex;padding:7px 0 15px;z-index:50}
+.bni{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:9px;color:#AAA;cursor:pointer}
+.bni.on{color:var(--g)}
+.bni svg{width:20px;height:20px}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFAAAABQCAYAAACOEfKtAAABTGlDQ1BJQ0MgUHJvZmlsZQAAeJxjYGA8kZOcW8wkwMCQm1dSFOTupBARGaXA/oiBmUGEgZOBj0E2Mbm4wDfYLYQBCIoTy4uTS4pyGFDAt2sMjCD6sm5GYl7K3IkMtg4NG2wdSnQa5y1V6mPADzhTUouTgfQHIJZJLigqYWBg5AGyecpLCkBsCSBbpAjoKCBbB8ROh7AdQOwkCDsErCYkyBnIzgCyE9KR2ElIbKhdIMBaCvQsskNKUitKQLSzswEDKAwgop9DwH5jFDuJEMtfwMBg8YmBgbkfIZY0jYFheycDg8QthJgKUB1/KwPDtiPJpUVlUGu0gLiG4QfjHKZS5maWk2x+HEJcEjxJfF8Ez4t8k8iS0VNwVlmjmaVXZ/zacrP9NbdwX7OQshjxFNmcttKwut4OnUlmc1Yv79l0e9/MU8evpz4p//jz/38A9Ylkoq8RzkUAABFFSURBVHja7Zt5kFXVncc/Z7nvvvea191osymLILiGBKLGCAKiojGCskhU4lQlmSQzU9ljTJUZ45iYSlI1ycRkxppREys6MUQBWQUlCzogoCiCIhiVqMgiNNDr2+6955z547zuplGz0a101TvV1d313n3n3vu9v+X7+/5+T/xJK0d1/d1LViGoAlgFsApgFcDqqgJYBbAKYBXA6qoCWAWwCmAVwOqqAlgFsO8s3etncA4hBEgJAiq/3ufl/I8xIMTxDaDVGqzFRjHHk3IrAJEOkcYgnDsOARQCZx1xXT2pG26g/pJL0LU5XL6AS5JOQ/AoG3AOd4R9une44Y7Xj/7fHXGMexewOq5JZrOQDol276Vp8WLEiqWEx/BwRa9L+s5hMhn0BROp+cyn6T9nDjoI3jfLKx44QNP991F44AHs9u0oZ5HHgIB4T3oi1uKsIwLc+A9y6rr1BKnQW51S7Lvrv7FPP4NMKZwxCCn/7ANxf2vccg4pNOXGA5QeW40qFlGA0uqYw4p+Tx67lMh0iqAcoT40niBbg0gSCAJKrS203/Jt5OEmTAfeR7veO1CHvzX0d3wmIwWkQ5yxOGf7QBbuWEmCMYb6T97gY5WxCA353/8e1dRMkM1Qqs1R+5OfUn/hRER7wWduKtnSGEQqoOmR5eS/8U2CIPCxs3tuhY7MqoO3oeycw1kLHTG4T9CYigW6KIbRI+k3caK3LuXdp23BQwjnsM4R7G+k7WtfRd9zD/2nTwdjsM6S0qnOrQrfeY4klcKlUx7YbnQJVK4Oi0M0HkS63o9O70kMFFoTl8qkv/41hv34P3BxjAgCCo2N7D7zDIKmJlDKW04UEwFi5AhsKSKYfiWn3n1Pp4VF+/cjJN35m3OIVIrEGloeX0vrT+5AblyPOuL9vkukK27lhCQ355ojbsjRvmol4tBhZDr01MY5CDRpwL3+BpGD7AfGEjc2egvWGpUK355UpKC04yUO3fFTomVLCIolhNbdSU2H+3aQ+j5jgVJCFJOMHcuIZ58hpQNPrJXi9atmYJevwGiFcK57yBICK8DW1vlg7+gGfrf0KSSuuRkFCCWQUoG1XXHROaTWkMth45igkO+xiqjXLVBISQJkZl1NKkh1ue+bbxKvWQOZNP2XLSMzeDAkcXfXFEBi/F8pu7uidd0ot9ABTkkwttseQgrQmtLhZlpX/5b43l8Q5AsgRY+4du+7cJJgdUDt7Dnd4lHryhXQniecdx0DL53We6e3jgO/e4y2W25FPrOJNPh420NxsXcBVApXjhAfPY/M2A/5YK81CZB/6CE0YLdt443p030MPJogSwGxwZw0hBF33YUOApy1OKXYfestxGufRFU4nQBQElMoUfutm2mYdhkkMc5YJAKxaRNBoHCIHk0qvQqgEIIIqJkzm0AKXBQhUimKL71Esn4DGa0wz2+j8Py2dy34DZD99KfQYdjp/qXGAxR+cgdBvkBy1PElKRh0+i8RSuKsJAhDkrVrvW6ndI9ywF4XE4hjXCZN7uqrur3VunQxulQGrXCTLqR++sdxcezjnDFdFiIlNnHUfXJet8+3PLICkS+gs5kuLqg0tlwmO2c2NSNHeuIdBETlMu0LHiIl8Fm4z9AYKUniBD1hAv3GnA7WIoKAxBjaH15EAJQTw4m33UbDxZf8dc9EKQxQ+M2D3v2N6cy2QhgiY2i4Zm6l0jEIpWhfuw5efgUZ6L4FoBCCBKi7Zi4ScEmCSKVo37oV99wWH7POPIPaiRMgjj1dlILDCxbA/v2ImhpMuUx6ykXUnn22fwBKUdy5k3jtOkIlPSCxd8kkTmDwIGoum9aZ/R3Q8tB8tAOkApv0EQCFgCiC2hy56dO7XgNaFy5ExYYEqJlzDakw42NjEFDcs5u3vn4j6tABgsgQAydvfgYhhE8yStGy5GEoFBBhisQkxEMGInVAUiiRnXc96bp6/7CUotTcRLRiFSkhupd9xzuAQkriOEFPnUrN0KE+HmlNHEWUli4lBIrpkLp51/vjgwCEIHNCA6e/8iqNP7+L9htvIn3ZpdSOP8cfE4ZYoLhgAYEQmCiG889nxKMrUUisswS5nLdsKUEI2levhn17EWGqbwHYIUnVz72mezzauBH7x5dwgJo0kdRpp5OUy/ji1iFSAc45ygsXIYwhnDULmxhcuYzMpGnetAm3eQs6TFEulUlffx3puv64KEZojTOGxMRgDUYpWn/9awJBr7YSer6UEwISQ3ziiQzbsYNMQ4N3Ka3Z9dUvE/3sTlQYENfVoupP8EngiIaTS2LY9QbSCdzw4ZBKYaMI46wv1w43gQARaMTQYV62ctaTGCk7qaRzDnbtQidJlwDbF5KIUMpn38svId3QABXwotY2Sg8tQDqLK5VJlRpx+xs7i7GjRVQLsHMnArAjhjL4l/ejggCnNDYIOPTZz6C2PP+2fog5ap+OtKEqZZ2T8jh3YWsxQP3c6/1NdJRuWzYTpdMEZ52OcaB37UZFZYyzxIMHQ22ui/91WEoQYAslcl/4AvUXTe08RamtjUQq7JDBqMOHkdYSKwnDR2C07HYtQkpETQ0OgXvlVYK2tmNuZfYegEJi4xh3yggyF08lxoEUiCSh/wUXULdjB0Iq8nv2sG/8eHQ+T1JXx8n/t45shfx2Sk2VlptzFiErvRLhQ0TS1EQ4bx7l++5HNzdjyxHyY9MZvnQZMo5xFXMUUhK1ttL21FO0PPAr+OMrPQpezwPo/BNXLc3snTIZlVjK1jLowQc54eyzUUkCWlP+wx+Qzc0kgJo8iXDQQGzTIc/V3qb1aZ9dpcTEMW+tW0vb129Ebt3q+SWQCMjNvBpaW7GBJsjWAJA/eIh9P7+b5OZvEfYZFxYC3dKCe24rAtBjTqN2zGjvnkJggbZFC5GACkOS9U/yxmljwFkfz6z1AUxpTL5E7tv/ytCv3tjJ7bIDB9H68iukbriecOQoot17iX51P/mbb6b5tn/jpDVPUDfqVFwck6mvIwMUhUBk07hy1EdojFTIdIqkVCZz3bXo1BFCwO7dJOvWEipJHJUxh8qdlgQQVBKAAEoCaqddVskQDqkU5SfWYIoFsldcwcB5/0ApifnTmt8hXn+TYNKF5EaN9p4QBFigsGQx0rmuZn5P32qvEaQoIhGCmhkzunRAB62rViFa2zHOIWdMZ/Djf2Dgbx9l8JrfUb9iKcmABoRWWCEILpxIzQfG+mSgNcY58gsWkgbaHl6ENYaUVGTOPZ9YCGquvdbrpBVprLBtG3bzFpRWXmjtMwBKiUsM+gNjqR3/4U4d0ArIL1tKoDWJg/ovfYX6KVOpv/Ry6i66hKAmh2tqQWQyFRV7NqpSRyMl+R0vEj31FIEA+8xm4vY8UkoyH/0IBqi98uPdLqNt+TJE7HspvaaZ9FYpZ4D0jCt99z/xUlVx56tEK1dikwR5yghqL5yISxJcFGGThKbvfQ+RxJi2dgyO2qu6y2BtixejSmVIh9hdeyhuewGA8IMfRH30fDKnjOpSfawjv2w5GnC2r3XlkoRESu++1oL1HbH8q6+iJk9BCEHN7JnoMA2xL8PKzc3YXC3BtGnYJCEcO5b0yFG+jlaKxBiKS5YQAE5IhLMU1q+j/oILCMacRu6mbyCN8XRHa4rbt+M2P4dUEmdNrwHY86VcpQvnzjuPkU8/3WPTgM3Pb+HAOeeSApxS2HKEmH4lo5aveMfj9/zwB+Rv/hapjpZpn7BApby1WEswfhyFF7fjolKlaS59h8weUbRJ0TWuZh3OHjVYJKXP3jpF6113oxIDYaoiQGvi57bQtGkTYb8anDGeKVmDEZLiwkVorT1xVuodOKvrkdq45yzQOT+wc0Qt6wBUpZEdG+xfCsbiiG7lEa8LJZHWIjuASLr2iruKlkrfQ3j+afy84bvdnKjse3xMqDpHks6gp07pbGorpYif34LevRfihHj4MLLjP4wzSWePVyiFyGZxQlDaugWxew/ZyZNwHbWY0kRPb0Dvb0QEQWU4yJGMHk3q7LPAGAKtkdksVkrKO7YjXngBZRxm4Amo8z/iZ/8qIAkhEOk0Ip2m/NY+7IYNpAolX/q9bwBWWpdy6lSGL1/eOY8SA69NnIB5bRf2vHM5acEi+o0Y3j3XOEPLxo20z38Qe+Ag6blzGV6ZgwEo2YTXx4xGWQeqQ6iNqP/+9xk4d27lPJa2p5+mbcFCxIb1aB0QR0Vyt9zC4C99+W0aZftrO2lfsgT76+2IKD7mAYVjBlAILxnVzp6NshZXLiNSIYXNzxCv30D4scsZOn8+2fr+vqUovMKZP3iQt371AOWbbiRdcal+M2f5OZooQoQh7Y88gvzTG8iK0OriBAY0kJs6BYzFRBEHX3yBpm9+E/vEWlIdclY6jTx5GG3PPkvmjDPQ6TTOWlrefJO3br8d8cv7CMF3Bd/XJCIELoox9bXUXH6Zd02tQUma772XYMYMhi9a5OdhoIvQGkOm4URqTh6MUwolBclJQ8hNutAnoiDASknLff+LktILpQ6MSwguvpiwYSAYg0qHNIwbR1trnuwPf0h4yggKGzcQ/ey/aJ4zm4Onj2H0lq3+80D9qFE0F4s4pSAVdDaz3j8iLSXOOoJJk8mcdDIYT2LL7e0wbhwjFy8mpRQIaG86jDFJZwQXWlNYuBCMIYkTwmmXE+Zqu0la+qyziK31g5TCW1e/mbN8bVsZpGzfsIHouc1kz/8IA669joabbsLVZFFA7axZpNIZb/lKUdi7h9KqRxGu54Ys5bEZoG9d9ps1y5dclZFZnc4w7J/+mcA5kJKDK1dy4Gf/iZSqUpYpivv3U37icbTyw0f9Zs7sElSFQMYxw7/7XXI/vYNSnEAUw8CB1Fx6CQjhv3sCtC1bRgDkl6/AGUN6wCDUmWcSAzUzZ3fJ+zjaH3sM1drqm1g9NN4hjyn4RRG2w30rcr7naMoLm1pzYOkS9l11Nf0nTPA3XakK2tc8jmpu9Zl4xDD6TZncNbsnBAQBIo45+ctfof/CBRQQBBMmkG4Y4K00CIhLJQqPrEAB8YYnsQJUEJAaPw6GDKLfOed2ZnuHIL94qX/QxwWRlhIbJ6QmTSZ70tCu5lAHQQ0C9v3iHlo/93nSo8eQnXpR5WY01jla7v4frDEUjSE99WLCfrnO5lPpwH4aVyxn6Gc+i4hjBs2+BpYu8Vyv4r5CKdqe2ggvvUygFcVt2yi89hq5U0ejzzmXlJAEWnWN0+3dS3ntE6S7kfn3EUAhIALqZlyFTBIfk5RCSIlVij23307x1lvRQOrKK0gJiSuXveUUCqQnT0aPH4cxltwn53nXjj2taNu0ieZ//Bx2x0sM/fcfoaxl0PTpnhh3zM44R9uSxSjnIAyhLU/p2c30O+UU+k2aTHjOuV6oSBKElLT/djWquaXHe8T670avHMOABmrnzQOtKyO1ntK8+cUvEt95J2GYomgtAz71ae/eFRcPa2oYdtt33uFq/B7tDy8iKwSlH/2YN/bsZdi99xKk05URNr9PAhQfWen7vs6hgeKTTyI+8QlyZ5zRdamVPTvc9/iohYWvYdWQIeRXP0oxrsw3K03Lb+aTLHqYVDrERhGyYQDFF7eRvPKyr9Mqwd+ZpDMYCSlx0sc/E0XEq1YRCAjTaaL583m98S1O+Py/eNnfOWQqoPDHl5E7d6KUT0xSCKLVqzm4cAFYg+hgyFqStOWxTzyOkqLHB4yOrRa2lti6bkE5AGQY4DoUYOeI/gY12AGBEkghOxNTXI4wdC8aJKD1UTaVGN6p66EA1QN1b6+ICeIopaPzyy5/5pi/3Nyz3WmGlJ20pdtxR8cyId71a2LOml6Z8TjmUu6vCcjHHLSt/evuvYNgv4er+o31KoBVAKsAVgGsriqAVQCrAFYBrK4qgFUAqwBWAayuKoBVAPvQ+n+cvfPq/DYuyQAAAABJRU5ErkJggg==" alt="โล้วเฮงหมง" style="width:42px;height:42px;border-radius:10px;flex-shrink:0;object-fit:cover">
+  <div class="hdr-txt"><h1>โล้วเฮงหมง</h1><p>ศูนย์จำหน่ายมอเตอร์ไซค์ • 061-4049944</p></div>
+  <div style="margin-left:auto;display:flex;align-items:center;gap:7px">
+    <a href="tel:0614049944" style="background:rgba(255,255,255,.2);color:#fff;font-family:'Kanit',sans-serif;font-size:11px;font-weight:600;padding:4px 9px;border-radius:20px;text-decoration:none;white-space:nowrap">📞 โทรหาเรา</a>
+  </div>
+</div>
+
+<div class="search-wrap">
+  <div class="s-box">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    <input type="text" id="si" placeholder="ค้นหา รุ่น หรือ รหัส..." oninput="doSearch()">
+  </div>
+  <button class="sort-btn" onclick="cycleSort()">เรียง: <span id="sortLbl">ราคา ↑</span></button>
+</div>
+
+<div class="brand-tabs" id="brandTabs">
+  <button class="btab on" onclick="setBrand('all',this)">ทั้งหมด</button>
+  <button class="btab honda" onclick="setBrand('Honda',this)">Honda</button>
+  <button class="btab yamaha" onclick="setBrand('Yamaha',this)">Yamaha</button>
+  <button class="btab" onclick="setBrand('EV',this)">⚡ EV</button>
+</div>
+
+<div class="cc-row" id="ccRow"></div>
+
+<div class="count-bar">
+  <div><b id="cnum">161</b> รุ่น</div>
+  <div style="display:flex;gap:6px;align-items:center">
+    <span style="background:var(--gl);color:#004A00;font-size:10px;font-weight:700;padding:2px 7px;border-radius:10px">CT</span>
+    <span style="background:var(--ayl);color:var(--ay);font-size:10px;font-weight:700;padding:2px 7px;border-radius:10px">AY</span>
+  </div>
+</div>
+
+<div class="cards" id="cards"></div>
+
+<!-- CALC SHEET -->
+<div class="ov" id="ov" onclick="if(event.target===this)closeSheet()">
+<div class="sheet">
+  <div class="sh-hnd"></div>
+  <div class="sh-top">
+    <div class="sh-img" id="shImgWrap"><svg viewBox="0 0 80 54" id="ssvg" width="52" height="38"></svg></div>
+    <div class="sh-info">
+      <h2 id="shn">—</h2>
+      <div class="sh-code-lbl" id="shcode">—</div>
+      <p id="shb">—</p>
+    </div>
+    <button class="x-btn" onclick="closeSheet()">✕</button>
+  </div>
+  <div class="sh-body">
+    <div class="ltog">
+      <button class="lbtn on" onclick="setLang('th',this)">ภาษาไทย</button>
+      <button class="lbtn" onclick="setLang('mm',this)">မြန်မာ</button>
+    </div>
+    <div id="finBadge"></div>
+    <p style="font-size:12px;font-weight:600;color:var(--mid);margin-bottom:9px">เลือกจำนวนงวด</p>
+    <div class="tgrid" id="tgrid"></div>
+    <div class="ig">
+      <label id="ldl">เงินดาวน์ (บาท)</label>
+      <div class="ir">
+        <input class="if" type="number" id="di" value="0" oninput="calc()">
+        <div class="iu">฿</div>
+      </div>
+      <div class="qbtns" id="qb"></div>
+    </div>
+    <div class="rc" id="rc">
+      <div class="rc-hdr"><span class="rn" id="rn">—</span><span class="ru" id="rper">฿/เดือน</span></div>
+      <div class="rg">
+        <div class="ri"><div class="rl" id="rl1">ผ่อน/วัน</div><div class="rv" id="rv1">—</div></div>
+        <div class="ri"><div class="rl" id="rl2">ราคารถ</div><div class="rv" id="rv2">—</div></div>
+        <div class="ri"><div class="rl" id="rl3">เงินดาวน์</div><div class="rv" id="rv3">—</div></div>
+        <div class="ri"><div class="rl" id="rl4">ยอดจัดไฟแนนซ์</div><div class="rv" id="rv4">—</div></div>
+      </div>
+      <div class="rc-note" id="rcnote"></div>
+    </div>
+    <div class="mpre" id="mp"><button class="cpfab" onclick="copyMsg()">คัดลอก</button><span id="mt"></span></div>
+    <button class="shrbtn" id="sb" style="display:none" onclick="doShare()">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+      ส่งให้ลูกค้าทาง LINE
+    </button>
+  </div>
+</div>
+</div>
+
+<!-- GIFT SHEET -->
+<div class="ov" id="gov" onclick="if(event.target===this)closeGS()">
+<div class="sheet">
+  <div class="sh-hnd"></div>
+  <div class="sh-top" style="border-bottom:none;padding-bottom:6px">
+    <div class="sh-info"><h2>แก้ไขของแถมพิเศษ</h2><p id="gbn">—</p></div>
+    <button class="x-btn" onclick="closeGS()">✕</button>
+  </div>
+  <div style="padding:0 15px 20px">
+    <div id="glist"></div>
+    <div class="up-area" onclick="document.getElementById('fu').click()">
+      <input type="file" id="fu" accept="image/*" onchange="handleImg(event)">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="margin:0 auto 5px;display:block"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+      อัปโหลดรูปของแถม — กดเพื่อเพิ่มรูป
+    </div>
+    <div class="ag-row">
+      <input class="ag-inp" id="gi" placeholder="พิมพ์รายการของแถม..." onkeydown="if(event.key==='Enter')addGI()">
+      <button class="ag-go" onclick="addGI()">เพิ่ม</button>
+    </div>
+    <button class="shrbtn ct-btn" style="margin-top:12px;background:#333" onclick="saveG()">บันทึกของแถม</button>
+  </div>
+</div>
+</div>
+
+<div class="bnav">
+  <div class="bni on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>แคตตาล็อก</div>
+  <div class="bni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>จองคิว</div>
+  <div class="bni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>สอบถาม</div>
+  <div class="bni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>โปรไฟล์</div>
+</div>
+
+<script>
+const BIKES = [
+  {brand:"Honda",cc:"110cc",code:"NBC110MDFRTH",model:"Super Cub (ดรีม110 ล้อซี่ลวดสตาร์ทมือ-ดรัมเบรค)",colors:"เทาขาว แดงขาว เขียว ดำ",ct:56800,fin:"CT",rate:1.1,terms:42,gifts:["🧥 เสื้อแจ็กเก็ต LHM 1 ตัว", "⛑️ หมวกกันน็อค 1 ใบ", "⛽ น้ำมันแก๊สโซฮอล 95 (2 ลิตร)", "📋 แถมทะเบียน + พรบ"]},
+  {brand:"Honda",cc:"110cc",code:"NBC110MSBTTH",model:"Super Cub (ล้อซี่ลวด สตาร์ทมือ CBS)",colors:"เขียว",ct:59500,fin:"CT",rate:1.1,terms:42,gifts:["🧥 เสื้อแจ็กเก็ต LHM 1 ตัว", "⛑️ หมวกกันน็อค 1 ใบ", "⛽ น้ำมันแก๊สโซฮอล 95 (2 ลิตร)", "📋 แถมทะเบียน + พรบ"]},
+  {brand:"Honda",cc:"110cc",code:"NBC110MSBT2TH",model:"Super Cub (ล้อซี่ลวด สตาร์ทมือ CBS)",colors:"เทาขาว ฟ้าขาว เหลืองขาว",ct:59500,fin:"CT",rate:1.1,terms:42,gifts:["🧥 เสื้อแจ็กเก็ต LHM 1 ตัว", "⛑️ หมวกกันน็อค 1 ใบ", "⛽ น้ำมันแก๊สโซฮอล 95 (2 ลิตร)", "📋 แถมทะเบียน + พรบ"]},
+  {brand:"Honda",cc:"110cc",code:"NBC110MSBT2TH(TH1)",model:"Super Cub Fuji San TH1",colors:"ฟ้าขาว",ct:63700,fin:"CT",rate:1.1,terms:42,gifts:["🧥 เสื้อแจ็กเก็ต LHM 1 ตัว", "⛑️ หมวกกันน็อค 1 ใบ", "⛽ น้ำมันแก๊สโซฮอล 95 (2 ลิตร)", "📋 แถมทะเบียน + พรบ"]},
+  {brand:"Honda",cc:"110cc",code:"AFS110KDBT TH",model:"WAVE 110 I( ล้อซี่ลวด สตาร์ทเท้า ดรัมเบรค CBS)",colors:"ดำ",ct:49000,fin:"CT",rate:1.1,terms:42,gifts:["🧥 เสื้อแจ็กเก็ต LHM 1 ตัว", "⛑️ หมวกกันน็อค 1 ใบ", "⛽ น้ำมันแก๊สโซฮอล 95 (2 ลิตร)", "📋 แถมทะเบียน + พรบ"]},
+  {brand:"Honda",cc:"110cc",code:"AFS110MSBT TH",model:"WAVE 110 i ( ล้อซี่ลวด สตาร์ทมือ CBS)",colors:"ดำน้ำตาล น้ำเงินดำ",ct:58200,fin:"CT",rate:1.1,terms:42,gifts:["🧥 เสื้อแจ็กเก็ต LHM 1 ตัว", "⛑️ หมวกกันน็อค 1 ใบ", "⛽ น้ำมันแก๊สโซฮอล 95 (2 ลิตร)", "📋 แถมทะเบียน + พรบ"]},
+  {brand:"Honda",cc:"110cc",code:"AFS110MSBT 2TH",model:"WAVE 110 i ( ล้อซี่ลวด สตาร์ทมือ CBS)",colors:"เทาดำ",ct:58200,fin:"CT",rate:1.1,terms:42,gifts:["🧥 เสื้อแจ็กเก็ต LHM 1 ตัว", "⛑️ หมวกกันน็อค 1 ใบ", "⛽ น้ำมันแก๊สโซฮอล 95 (2 ลิตร)", "📋 แถมทะเบียน + พรบ"]},
+  {brand:"Honda",cc:"110cc",code:"AFS110MCBT TH",model:"WAVE 110 i ( ล้อแม็ก สตาร์ทมือ CBS)",colors:"น้ำเงิน แดง",ct:60700,fin:"CT",rate:1.1,terms:42,gifts:["🧥 เสื้อแจ็กเก็ต LHM 1 ตัว", "⛑️ หมวกกันน็อค 1 ใบ", "⛽ น้ำมันแก๊สโซฮอล 95 (2 ลิตร)", "📋 แถมทะเบียน + พรบ"]},
+  {brand:"Honda",cc:"110cc",code:"AFS110MCBT 2TH",model:"WAVE 110 i ( ล้อแม็ก สตาร์ทมือ CBS)",colors:"เทาน้ำตาล",ct:60700,fin:"CT",rate:1.1,terms:42,gifts:["🧥 เสื้อแจ็กเก็ต LHM 1 ตัว", "⛑️ หมวกกันน็อค 1 ใบ", "⛽ น้ำมันแก๊สโซฮอล 95 (2 ลิตร)", "📋 แถมทะเบียน + พรบ"]},
+  {brand:"Honda",cc:"110cc",code:"AFS110MCBT 3TH",model:"WAVE 110 i ( ล้อแม็ก สตาร์ทมือ CBS)",colors:"ดำน้าตาล ขาวน้ำตาล",ct:61200,fin:"CT",rate:1.1,terms:42,gifts:["🧥 เสื้อแจ็กเก็ต LHM 1 ตัว", "⛑️ หมวกกันน็อค 1 ใบ", "⛽ น้ำมันแก๊สโซฮอล 95 (2 ลิตร)", "📋 แถมทะเบียน + พรบ"]},
+  {brand:"Honda",cc:"125cc",code:"AFS125CSFSTH",model:"WAVE 125i ( ล้อแม็ก สตาร์ทมือ-ดิสก์เบรคหน้า) รุ่นเก่า",colors:"ดำน้ำตาล ขาวดำ เทา เขียวดำ",ct:71400,fin:"CT",rate:1.1,terms:42,gifts:["🧥 เสื้อแจ็กเก็ต LHM 1 ตัว", "⛑️ หมวกกันน็อค 1 ใบ", "⛽ น้ำมันแก๊สโซฮอล 95 (2 ลิตร)", "📋 แถมทะเบียน + พรบ"]},
+  {brand:"Honda",cc:"125cc",code:"AFS125MSBTTH",model:"WAVE 125 ( ล้อซี่ลวด สตาร์ทมือ CBS)",colors:"แดงดำ ดำ",ct:69900,fin:"CT",rate:1.1,terms:42,gifts:["🧥 เสื้อแจ็กเก็ต LHM 1 ตัว", "⛑️ หมวกกันน็อค 1 ใบ", "⛽ น้ำมันแก๊สโซฮอล 95 (2 ลิตร)", "📋 แถมทะเบียน + พรบ"]},
+  {brand:"Honda",cc:"125cc",code:"AFS125CSBTTH",model:"WAVE 125 ( ล้อแม็ก สตาร์ทมือ CBS)",colors:"ดำ ขาวดำ น้ำตาลดำ น้ำเงินดำ",ct:72500,fin:"CT",rate:1.1,terms:42,gifts:["🧥 เสื้อแจ็กเก็ต LHM 1 ตัว", "⛑️ หมวกกันน็อค 1 ใบ", "⛽ น้ำมันแก๊สโซฮอล 95 (2 ลิตร)", "📋 แถมทะเบียน + พรบ"]},
+  {brand:"Honda",cc:"125cc",code:"AFS125CSBT2TH",model:"WAVE 125 Smart Key ( ล้อแม็ก สตาร์ทมือ CBS)",colors:"ดำ ขาวดำ น้ำตาลดำ น้ำเงินดำ",ct:74000,fin:"CT",rate:1.1,terms:42,gifts:["🧥 เสื้อแจ็กเก็ต LHM 1 ตัว", "⛑️ หมวกกันน็อค 1 ใบ", "⛽ น้ำมันแก๊สโซฮอล 95 (2 ลิตร)", "📋 แถมทะเบียน + พรบ"]},
+  {brand:"Honda",cc:"110cc",code:"ACF110BTT 2TH",model:"SCOOPY Urban (ล้อซี่ลวด CBS Idilng Stop)",colors:"ฟ้า ดำ",ct:61200,fin:"CT",rate:1.1,terms:42,gifts:["🧥 เสื้อแจ็กเก็ต LHM 1 ตัว", "⛑️ หมวกกันน็อค 1 ใบ", "⛽ น้ำมันแก๊สโซฮอล 95 (2 ลิตร)", "📋 แถมทะเบียน + พรบ"]},
+  {brand:"Honda",cc:"110cc",code:"ACF110CBTT 3TH",model:"SCOOPY Prestige(ล้อแม็ก CBS Idilng Stop)",colors:"ดำ ขาว เขียว",ct:65000,fin:"CT",rate:1.1,terms:42,gifts:["🧥 เสื้อแจ็กเก็ต LHM 1 ตัว", "⛑️ หมวกกันน็อค 1 ใบ", "⛽ น้ำมันแก๊สโซฮอล 95 (2 ลิตร)", "📋 แถมทะเบียน + พรบ"]},
+  {brand:"Honda",cc:"110cc",code:"ACF110CBTT TH",model:"SCOOPY CLUB12 (ล้อแม็ก CBS Idilng Stop)",colors:"ดำแดง ขาวน้ำเงิน เทาขาว ชมพู",ct:66600,fin:"CT",rate:1.1,terms:42,gifts:["🧥 เสื้อแจ็กเก็ต LHM 1 ตัว", "⛑️ หมวกกันน็อค 1 ใบ", "⛽ น้ำมันแก๊สโซฮอล 95 (2 ลิตร)", "📋 แถมทะเบียน + พรบ"]},
+  {brand:"Honda",cc:"110cc",code:"ACF110CBTT 2TH (TH1)",model:"SCOOPY x CINNAMOROLL TH1 (ล้อแม็ก CBS Idilng Stop)",colors:"ขาวฟ้า",ct:72200,fin:"CT",rate:1.1,terms:42,gifts:["🧥 เสื้อแจ็กเก็ต LHM 1 ตัว", "⛑️ หมวกกันน็อค 1 ใบ", "⛽ น้ำมันแก๊สโซฮอล 95 (2 ลิตร)", "📋 แถมทะเบียน + พรบ"]},
+  {brand:"Honda",cc:"125cc",code:"NHX125STH",model:"LEAD125 (ล้อแม็ก สตาร์ทมือ CBS) รุ่นเก่า",colors:"ขาว แดง",ct:71800,fin:"CT",rate:1.1,terms:42,gifts:["🧥 เสื้อแจ็กเก็ต LHM 1 ตัว", "⛑️ หมวกกันน็อค 1 ใบ", "⛽ น้ำมันแก๊สโซฮอล 95 (2 ลิตร)", "📋 แถมทะเบียน + พรบ"]},
+  {brand:"Honda",cc:"125cc",code:"NHX125S2TH",model:"LEAD125 Special type (ล้อแม็ก สตาร์ทมือ CBS) รุ่นเก่า",colors:"ดำ เทา",ct:72800,fin:"CT",rate:1.1,terms:42,gifts:["🧥 เสื้อแจ็กเก็ต LHM 1 ตัว", "⛑️ หมวกกันน็อค 1 ใบ", "⛽ น้ำมันแก๊สโซฮอล 95 (2 ลิตร)", "📋 แถมทะเบียน + พรบ"]},
+  {brand:"Honda",cc:"125cc",code:"NHX125T TH",model:"LEAD125 (ล้อแม็ค CBS Idilng Stop)",colors:"ดำ ขาวดำ",ct:72300,fin:"CT",rate:1.1,terms:42,gifts:["🧥 เสื้อแจ็กเก็ต LHM 1 ตัว", "⛑️ หมวกกันน็อค 1 ใบ", "⛽ น้ำมันแก๊สโซฮอล 95 (2 ลิตร)", "📋 แถมทะเบียน + พรบ"]},
+  {brand:"Honda",cc:"125cc",code:"NHX125AT TH",model:"LEAD125 (ล้อแม็ค ABS Iding Stop)",colors:"ดำ เทา",ct:78000,fin:"CT",rate:1.1,terms:42,gifts:["🧥 เสื้อแจ็กเก็ต LHM 1 ตัว", "⛑️ หมวกกันน็อค 1 ใบ", "⛽ น้ำมันแก๊สโซฮอล 95 (2 ลิตร)", "📋 แถมทะเบียน + พรบ"]},
+  {brand:"Honda",cc:"125cc",code:"ACB125BTPTH",model:"CLICK 125i (ล้อซี่ลวด คอมบายเบรค Iding Stop)",colors:"ดำ ขาวดำ",ct:58000,fin:"CT",rate:1.1,terms:42,gifts:["🧥 เสื้อแจ็กเก็ต LHM 1 ตัว", "⛑️ หมวกกันน็อค 1 ใบ", "⛽ น้ำมันแก๊สโซฮอล 95 (2 ลิตร)", "📋 แถมทะเบียน + พรบ"]},
+  {brand:"Honda",cc:"125cc",code:"ACB125CBTPTH",model:"CLICK 125i (ล้อแม็ก คอมบายเบรค Iding Stop)",colors:"ดำแดง เทาแดง แดงดำ",ct:63500,fin:"CT",rate:1.1,terms:42,gifts:["🧥 เสื้อแจ็กเก็ต LHM 1 ตัว", "⛑️ หมวกกันน็อค 1 ใบ", "⛽ น้ำมันแก๊สโซฮอล 95 (2 ลิตร)", "📋 แถมทะเบียน + พรบ"]},
+  {brand:"Honda",cc:"125cc",code:"MSX125RTH",model:"MSX GROM (สตาร์ทมือ ดิสก์เบรค ล้อแม็ก)",colors:"แดงดำ น้ำเงินดำ",ct:68500,fin:"CT",rate:1.1,terms:42,gifts:["🧥 เสื้อแจ็กเก็ต LHM 1 ตัว", "⛑️ หมวกกันน็อค 1 ใบ", "⛽ น้ำมันแก๊สโซฮอล 95 (2 ลิตร)", "📋 แถมทะเบียน + พรบ"]},
+  {brand:"Honda",cc:"125cc",code:"MSX125AR2TH",model:"MSX GROM (สตาร์ทมือ ดิสก์เบรคABS ล้อแม็ก)",colors:"ดำเทา",ct:76000,fin:"CT",rate:1.1,terms:42,gifts:["🧥 เสื้อแจ็กเก็ต LHM 1 ตัว", "⛑️ หมวกกันน็อค 1 ใบ", "⛽ น้ำมันแก๊สโซฮอล 95 (2 ลิตร)", "📋 แถมทะเบียน + พรบ"]},
+  {brand:"Honda",cc:"125cc",code:"ACF125CBSTH",model:"GIORNO (ล้อแม็ก คอมบายเบรค Idilng Stop )",colors:"ดำ เหลืองดำ เขียวดำ",ct:77900,fin:"CT",rate:1.1,terms:42,gifts:["🧥 เสื้อแจ็กเก็ต LHM 1 ตัว", "⛑️ หมวกกันน็อค 1 ใบ", "⛽ น้ำมันแก๊สโซฮอล 95 (2 ลิตร)", "📋 แถมทะเบียน + พรบ"]},
+  {brand:"Honda",cc:"125cc",code:"ACF125CBSTH+FLOOR MAT.",model:"GIORNO+FLOOR MAT.THD",colors:"เขียวดำ",ct:78400,fin:"CT",rate:1.1,terms:42,gifts:["🧥 เสื้อแจ็กเก็ต LHM 1 ตัว", "⛑️ หมวกกันน็อค 1 ใบ", "⛽ น้ำมันแก๊สโซฮอล 95 (2 ลิตร)", "📋 แถมทะเบียน + พรบ"]},
+  {brand:"Honda",cc:"125cc",code:"ACF125CASTH",model:"GIORNO (ล้อแม็ก ABS Idilng Stop )",colors:"ขาวดำ ส้มดำ เทาดำ ดำ  น้ำเงินดำ",ct:83900,fin:"CT",rate:1.1,terms:42,gifts:["🧥 เสื้อแจ็กเก็ต LHM 1 ตัว", "⛑️ หมวกกันน็อค 1 ใบ", "⛽ น้ำมันแก๊สโซฮอล 95 (2 ลิตร)", "📋 แถมทะเบียน + พรบ"]},
+  {brand:"Honda",cc:"125cc",code:"ACF125CASTH+FLOOR MAT.",model:"GIORNO+FLOOR MAT.THC",colors:"ส้มดำ",ct:84500,fin:"CT",rate:1.1,terms:42,gifts:["🧥 เสื้อแจ็กเก็ต LHM 1 ตัว", "⛑️ หมวกกันน็อค 1 ใบ", "⛽ น้ำมันแก๊สโซฮอล 95 (2 ลิตร)", "📋 แถมทะเบียน + พรบ"]},
+  {brand:"Honda",cc:"125cc",code:"ACF125CBTTH",model:"GIORNO (ล้อแม็ก CBS Idilng Stop )",colors:"เทาดำ ฟ้าดำ เขียวดำ",ct:80200,fin:"CT",rate:1.1,terms:42,gifts:["🧥 เสื้อแจ็กเก็ต LHM 1 ตัว", "⛑️ หมวกกันน็อค 1 ใบ", "⛽ น้ำมันแก๊สโซฮอล 95 (2 ลิตร)", "📋 แถมทะเบียน + พรบ"]},
+  {brand:"Honda",cc:"125cc",code:"ACF125CBTTH+FLOOR MAT.",model:"GIORNO+FLOOR MAT.",colors:"เทาดำTH5 ฟ้าดำTH6 เขียวดำTH7",ct:80500,fin:"CT",rate:1.1,terms:42,gifts:["🧥 เสื้อแจ็กเก็ต LHM 1 ตัว", "⛑️ หมวกกันน็อค 1 ใบ", "⛽ น้ำมันแก๊สโซฮอล 95 (2 ลิตร)", "📋 แถมทะเบียน + พรบ"]},
+  {brand:"Honda",cc:"125cc",code:"ACF125CATTH",model:"GIORNO (ล้อแม็ก ABS Idilng Stop )",colors:"ขาวน้ำตาล เหลืองน้ำตาล ดำน้าตาล เทาน้ำตาล",ct:86400,fin:"CT",rate:1.1,terms:42,gifts:["🧥 เสื้อแจ็กเก็ต LHM 1 ตัว", "⛑️ หมวกกันน็อค 1 ใบ", "⛽ น้ำมันแก๊สโซฮอล 95 (2 ลิตร)", "📋 แถมทะเบียน + พรบ"]},
+  {brand:"Honda",cc:"125cc",code:"ACF125CATTH+FLOOR MAT.",model:"GIORNO+FLOOR MAT.",colors:"ขาวน้ำตาลTH1 เหลืองน้ำตาลTH2 ดำน้าตาลTH3 เทาน้ำตาลTH4",ct:86700,fin:"CT",rate:1.1,terms:42,gifts:["🧥 เสื้อแจ็กเก็ต LHM 1 ตัว", "⛑️ หมวกกันน็อค 1 ใบ", "⛽ น้ำมันแก๊สโซฮอล 95 (2 ลิตร)", "📋 แถมทะเบียน + พรบ"]},
+  {brand:"Honda",cc:"160cc",code:"ACB160CATRTH",model:"CLICK 160 (ล้อแม็ก ดิสก์เบรค ABS)",colors:"ดำ เทาดำ แดงดำ",ct:78500,fin:"CT",rate:1.1,terms:42,gifts:[]},
+  {brand:"Honda",cc:"160cc",code:"ACB160CATR2TH",model:"CLICK 160 ABS Special (ล้อแม็ก ดิสก์เบรค ABS)",colors:"ดำน้ำตาล",ct:79000,fin:"CT",rate:1.1,terms:42,gifts:[]},
+  {brand:"Honda",cc:"160cc",code:"WW160ASTH",model:"PCX160 (ล้อแม็ก ดิสก์เบรคABS Iding Stop)",colors:"ดำ เทาดำ น้ำเงินดำ ส้ม",ct:116300,fin:"CT",rate:1.1,terms:42,gifts:[]},
+  {brand:"Honda",cc:"160cc",code:"WW160SSTH",model:"PCX160 RoadSync type (ล้อแม็กดิสก์เบรคABS Iding Stop)",colors:"แดงดำ น้ำเงิน ขาว",ct:121000,fin:"CT",rate:1.1,terms:42,gifts:[]},
+  {brand:"Honda",cc:"160cc",code:"WW160SSTH(TH1)",model:"PCX160 TH1 EXCLUSIVE EDITION",colors:"น้ำเงิน",ct:130300,fin:"CT",rate:1.1,terms:42,gifts:[]},
+  {brand:"Honda",cc:"160cc",code:"ADV160AT3TH",model:"ADV160 (สตาร์ทมือ ล้อแม็ค ดิสก์เบรคABS Iding Stop)",colors:"น้ำเงินดำ น้ำตาลดำ เขียวดำ",ct:112300,fin:"CT",rate:1.1,terms:42,gifts:[]},
+  {brand:"Honda",cc:"160cc",code:"ADV160AT7TH",model:"ADV160 (สตาร์ทมือ ล้อแม็ค ดิสก์เบรคABS Iding Stop)",colors:"ดำ",ct:112800,fin:"CT",rate:1.1,terms:42,gifts:[]},
+  {brand:"Honda",cc:"160cc",code:"ADV160AT7TH (TH1)",model:"ADV160 SMART TOURER TH1(สตาร์ทมือ ล้อแม็ค ดิสก์เบรคABS Iding Stop)",colors:"น้ำเงินดำ",ct:130000,fin:"CT",rate:1.1,terms:42,gifts:[]},
+  {brand:"Honda",cc:"150cc",code:"CBR150RAR5TH",model:"CBR150R (ล้อแม็ก ดิสก์เบรค ABS)",colors:"แดงน้ำเงินขาว",ct:102000,fin:"CT",rate:1.1,terms:42,gifts:[]},
+  {brand:"Honda",cc:"150cc",code:"CBR150RAR9TH",model:"CBR150R (ล้อแม็ก ดิสก์เบรค ABS)",colors:"ดำ",ct:102000,fin:"CT",rate:1.1,terms:42,gifts:[]},
+  {brand:"Honda",cc:"150cc",code:"CBR150RASTH",model:"CBR150R (ล้อแม็ก ดิสก์เบรค ABS)",colors:"ดำ",ct:102000,fin:"CT",rate:1.1,terms:42,gifts:[]},
+  {brand:"Honda",cc:"150cc",code:"CBR150RAS4TH",model:"CBR150R (ล้อแม็ก ดิสก์เบรค ABS)",colors:"แดงน้ำเงินขาว",ct:102000,fin:"CT",rate:1.1,terms:42,gifts:[]},
+  {brand:"Honda",cc:"150cc",code:"CBF150NARTH",model:"CB150R (ล้อแม็ก ดิสก์เบรก ABS)",colors:"ดำเทา ขาวแดง",ct:120000,fin:"CT",rate:1.1,terms:42,gifts:[]},
+  {brand:"Honda",cc:"250cc+",code:"ADV350APTH",model:"ADV350 (สตาร์ทมือ ดิสก์เบรคABS ล้อแม็ก)",colors:"เทาดำ แดงดำ ดำ",ct:184900,fin:"AY",rate:0.7083,terms:60,gifts:["🧥 เสื้อแจ็กเก็ต 1 ตัว", "⛑️ หมวกกันน็อคเต็มใบ 1 ใบ", "⛽ น้ำมันแก๊สโซฮอล 95 (2 ลิตร)"]},
+  {brand:"Honda",cc:"250cc+",code:"ADV350AP3TH",model:"ADV350 RoadSync Type(สตาร์ทมือ ดิสก์เบรคABS ล้อแม็ก)",colors:"เทาดำ ดำ แดงดำ",ct:186900,fin:"AY",rate:0.7083,terms:60,gifts:["🧥 เสื้อแจ็กเก็ต 1 ตัว", "⛑️ หมวกกันน็อคเต็มใบ 1 ใบ", "⛽ น้ำมันแก๊สโซฮอล 95 (2 ลิตร)"]},
+  {brand:"Honda",cc:"250cc+",code:"ADV350AR3TH",model:"ADV350 RoadSync Type(สตาร์ทมือ ดิสก์เบรคABS ล้อแม็ก)",colors:"เทาดำ ดำ แดงดำ",ct:188900,fin:"AY",rate:0.7083,terms:60,gifts:["🧥 เสื้อแจ็กเก็ต 1 ตัว", "⛑️ หมวกกันน็อคเต็มใบ 1 ใบ", "⛽ น้ำมันแก๊สโซฮอล 95 (2 ลิตร)"]},
+  {brand:"Honda",cc:"250cc+",code:"ADV350AS3TH",model:"ADV350 RoadSync Type(สตาร์ทมือ ดิสก์เบรคABS ล้อแม็ก)",colors:"น้ำเงินดำ ดำ แดงดำ",ct:192330,fin:"AY",rate:0.7083,terms:60,gifts:["🧥 เสื้อแจ็กเก็ต 1 ตัว", "⛑️ หมวกกันน็อคเต็มใบ 1 ใบ", "⛽ น้ำมันแก๊สโซฮอล 95 (2 ลิตร)"]},
+  {brand:"Honda",cc:"250cc+",code:"ADV350AS3TH(TH1)",model:"ADV350 TH1 ADV350 H2C ADVENTURE II",colors:"แดงดำ",ct:204000,fin:"AY",rate:0.7083,terms:60,gifts:["🧥 เสื้อแจ็กเก็ต 1 ตัว", "⛑️ หมวกกันน็อคเต็มใบ 1 ใบ", "⛽ น้ำมันแก๊สโซฮอล 95 (2 ลิตร)"]},
+  {brand:"Honda",cc:"250cc+",code:"CB300FAFTH",model:"CB300F (สตาร์ทมือ-ล้อแม็ค-ดิสก์เบรคABS)",colors:"แดงดำ",ct:126000,fin:"AY",rate:0.7083,terms:60,gifts:["🧥 เสื้อแจ็กเก็ต 1 ตัว", "⛑️ หมวกกันน็อคเต็มใบ 1 ใบ", "⛽ น้ำมันแก๊สโซฮอล 95 (2 ลิตร)"]},
+  {brand:"Honda",cc:"250cc+",code:"CRF300LDPTH",model:"CRF300L (ล้อซี่ลวด-ดิสก์เบรคหน้า)",colors:"แดงขาว",ct:149000,fin:"AY",rate:0.7083,terms:60,gifts:["🧥 เสื้อแจ็กเก็ต 1 ตัว", "⛑️ หมวกกันน็อคเต็มใบ 1 ใบ", "⛽ น้ำมันแก๊สโซฮอล 95 (2 ลิตร)"]},
+  {brand:"Honda",cc:"250cc+",code:"CRF300LDP2TH",model:"CRF300L (ล้อซี่ลวด-ดิสก์เบรคหน้า)",colors:"เทาขาว",ct:149000,fin:"AY",rate:0.7083,terms:60,gifts:["🧥 เสื้อแจ็กเก็ต 1 ตัว", "⛑️ หมวกกันน็อคเต็มใบ 1 ใบ", "⛽ น้ำมันแก๊สโซฮอล 95 (2 ลิตร)"]},
+  {brand:"Honda",cc:"250cc+",code:"CRF300LRPTH",model:"CRF300L RALLY (ล้อซี่ลวด-ดิสก์เบรคหน้า)",colors:"แดงดำ",ct:173200,fin:"AY",rate:0.7083,terms:60,gifts:["🧥 เสื้อแจ็กเก็ต 1 ตัว", "⛑️ หมวกกันน็อคเต็มใบ 1 ใบ", "⛽ น้ำมันแก๊สโซฮอล 95 (2 ลิตร)"]},
+  {brand:"Honda",cc:"250cc+",code:"CRF300LDASTH",model:"CRF300L (ล้อซี่ลวด-ดิสก์เบรค)",colors:"แดงขาว",ct:157900,fin:"AY",rate:0.7083,terms:60,gifts:["🧥 เสื้อแจ็กเก็ต 1 ตัว", "⛑️ หมวกกันน็อคเต็มใบ 1 ใบ", "⛽ น้ำมันแก๊สโซฮอล 95 (2 ลิตร)"]},
+  {brand:"Honda",cc:"250cc+",code:"CRF300LDAS2TH",model:"CRF300L (ล้อซี่ลวด-ดิสก์เบรค)",colors:"เทาดำ",ct:157900,fin:"AY",rate:0.7083,terms:60,gifts:["🧥 เสื้อแจ็กเก็ต 1 ตัว", "⛑️ หมวกกันน็อคเต็มใบ 1 ใบ", "⛽ น้ำมันแก๊สโซฮอล 95 (2 ลิตร)"]},
+  {brand:"Honda",cc:"250cc+",code:"CRF300LDASTH(TH1)",model:"CRF300L TH1 H2 SPECIAL ENDURO",colors:"แดงขาว",ct:164400,fin:"AY",rate:0.7083,terms:60,gifts:["🧥 เสื้อแจ็กเก็ต 1 ตัว", "⛑️ หมวกกันน็อคเต็มใบ 1 ใบ", "⛽ น้ำมันแก๊สโซฮอล 95 (2 ลิตร)"]},
+  {brand:"Honda",cc:"250cc+",code:"CRF300LRASTH",model:"CRF300RALLY (ล้อซี่ลวด-ดิสก์เบรค)",colors:"น้ำเงินขาว",ct:182200,fin:"AY",rate:0.7083,terms:60,gifts:["🧥 เสื้อแจ็กเก็ต 1 ตัว", "⛑️ หมวกกันน็อคเต็มใบ 1 ใบ", "⛽ น้ำมันแก๊สโซฮอล 95 (2 ลิตร)"]},
+  {brand:"Honda",cc:"250cc+",code:"CBF300NAPTH",model:"CB300R (สตาร์ทมือ ดิสก์เบรค ABS ล้อแม็ก)",colors:"ดำ แดงดำ เหลืองดำ",ct:157190,fin:"AY",rate:0.7083,terms:60,gifts:["🧥 เสื้อแจ็กเก็ต 1 ตัว", "⛑️ หมวกกันน็อคเต็มใบ 1 ใบ", "⛽ น้ำมันแก๊สโซฮอล 95 (2 ลิตร)"]},
+  {brand:"Honda",cc:"250cc+",code:"CBR250S3AP7TH",model:"CBR250RR",colors:"แดง",ct:269000,fin:"AY",rate:0.7083,terms:60,gifts:["🧥 เสื้อแจ็กเก็ต 1 ตัว", "⛑️ หมวกกันน็อคเต็มใบ 1 ใบ", "⛽ น้ำมันแก๊สโซฮอล 95 (2 ลิตร)"]},
+  {brand:"Honda",cc:"250cc+",code:"CBR300RAF5TH",model:"CBR300R (สตาร์ทมือ ดิสก์เบรค ABS ล้อแม็ก)",colors:"ส้มขาว",ct:137000,fin:"AY",rate:0.7083,terms:60,gifts:["🧥 เสื้อแจ็กเก็ต 1 ตัว", "⛑️ หมวกกันน็อคเต็มใบ 1 ใบ", "⛽ น้ำมันแก๊สโซฮอล 95 (2 ลิตร)"]},
+  {brand:"Honda",cc:"250cc+",code:"CL300APTH",model:"CL300 (สตาร์ทมือ ดิสก์เบรค ABS ล้อแม็ก)",colors:"ส้มดำ เทาดำ ขาวดำ",ct:149900,fin:"AY",rate:0.7083,terms:60,gifts:["🧥 เสื้อแจ็กเก็ต 1 ตัว", "⛑️ หมวกกันน็อคเต็มใบ 1 ใบ", "⛽ น้ำมันแก๊สโซฮอล 95 (2 ลิตร)"]},
+  {brand:"Honda",cc:"250cc+",code:"CL300APTH(TH1)",model:"CL300 TH1 SCRAMBLER SPECIAL EDITION",colors:"ส้มดำ",ct:171100,fin:"AY",rate:0.7083,terms:60,gifts:["🧥 เสื้อแจ็กเก็ต 1 ตัว", "⛑️ หมวกกันน็อคเต็มใบ 1 ใบ", "⛽ น้ำมันแก๊สโซฮอล 95 (2 ลิตร)"]},
+  {brand:"Honda",cc:"250cc+",code:"CL300ASTH",model:"CL300 (สตาร์ทมือ ดิสก์เบรค ABS ล้อแม็ก)",colors:"ดำ",ct:151820,fin:"AY",rate:0.7083,terms:60,gifts:["🧥 เสื้อแจ็กเก็ต 1 ตัว", "⛑️ หมวกกันน็อคเต็มใบ 1 ใบ", "⛽ น้ำมันแก๊สโซฮอล 95 (2 ลิตร)"]},
+  {brand:"Honda",cc:"250cc+",code:"CL300A3STH",model:"CL300(สตาร์มือ E-Clutch ดิสก์เบรก ABS ล้อแม็ก)",colors:"ดำ",ct:164990,fin:"AY",rate:0.7083,terms:60,gifts:["🧥 เสื้อแจ็กเก็ต 1 ตัว", "⛑️ หมวกกันน็อคเต็มใบ 1 ใบ", "⛽ น้ำมันแก๊สโซฮอล 95 (2 ลิตร)"]},
+  {brand:"Honda",cc:"250cc+",code:"CMX300ASTH",model:"REBEL300(สตาร์ทมือ ดิสก์เบรกABSล้อแม็ก)",colors:"",ct:148780,fin:"AY",rate:0.7083,terms:60,gifts:["🧥 เสื้อแจ็กเก็ต 1 ตัว", "⛑️ หมวกกันน็อคเต็มใบ 1 ใบ", "⛽ น้ำมันแก๊สโซฮอล 95 (2 ลิตร)"]},
+  {brand:"Honda",cc:"250cc+",code:"CMX300A3STH",model:"REBEL300(สตาร์ทมือ E-Clutch ดิสก์เบรกABSล้อแม็ก)",colors:"ดำ",ct:161950,fin:"AY",rate:0.7083,terms:60,gifts:["🧥 เสื้อแจ็กเก็ต 1 ตัว", "⛑️ หมวกกันน็อคเต็มใบ 1 ใบ", "⛽ น้ำมันแก๊สโซฮอล 95 (2 ลิตร)"]},
+  {brand:"Honda",cc:"250cc+",code:"NSS350APTH",model:"FORZA350 (สตาร์ทมือ ดิสก์เบรค ABS ล้อแม็ก)",colors:"ดำ เทาดำ น้ำเงินดำ แดงดำ เขียวดำ",ct:179000,fin:"AY",rate:0.7083,terms:60,gifts:["🧥 เสื้อแจ็กเก็ต 1 ตัว", "⛑️ หมวกกันน็อคเต็มใบ 1 ใบ", "⛽ น้ำมันแก๊สโซฮอล 95 (2 ลิตร)"]},
+  {brand:"Honda",cc:"250cc+",code:"NSS350AS2TH",model:"FORZA350 RoadSync type(สตาร์ทมือ ดิสก์เบรกABSล้อแม็ก)",colors:"ดำ เทาดำ ขาวดำ แดงดำ ดำแดง",ct:185340,fin:"AY",rate:0.7083,terms:60,gifts:["🧥 เสื้อแจ็กเก็ต 1 ตัว", "⛑️ หมวกกันน็อคเต็มใบ 1 ใบ", "⛽ น้ำมันแก๊สโซฮอล 95 (2 ลิตร)"]},
+  {brand:"Honda",cc:"250cc+",code:"NSS350AS2TH(TH1)",model:"FORZA350 RoadSync type TH1 THE JOURNEY TO BEYOND",colors:"ขาวดำ",ct:197900,fin:"AY",rate:0.7083,terms:60,gifts:["🧥 เสื้อแจ็กเก็ต 1 ตัว", "⛑️ หมวกกันน็อคเต็มใบ 1 ใบ", "⛽ น้ำมันแก๊สโซฮอล 95 (2 ลิตร)"]},
+  {brand:"Honda",cc:"250cc+",code:"NSS350AS2TH(TH2)",model:"FORZA350 Ohlins TH2",colors:"ดำ",ct:207000,fin:"AY",rate:0.7083,terms:60,gifts:["🧥 เสื้อแจ็กเก็ต 1 ตัว", "⛑️ หมวกกันน็อคเต็มใบ 1 ใบ", "⛽ น้ำมันแก๊สโซฮอล 95 (2 ลิตร)"]},
+  {brand:"Honda",cc:"EV",code:"RST9004T 4TH",model:"UC3 รถไฟฟ้า",colors:"ขาว",ct:132600,fin:"CT",rate:1.1,terms:42,gifts:["🧥 เสื้อแจ็กเก็ต LHM 1 ตัว", "⛑️ หมวกกันน็อค 1 ใบ", "⛽ น้ำมันแก๊สโซฮอล 95 (2 ลิตร)", "📋 แถมทะเบียน + พรบ"]},
+  {brand:"Honda",cc:"EV",code:"RST9004T 5TH",model:"UC3 รถไฟฟ้า",colors:"ดำ",ct:132600,fin:"CT",rate:1.1,terms:42,gifts:["🧥 เสื้อแจ็กเก็ต LHM 1 ตัว", "⛑️ หมวกกันน็อค 1 ใบ", "⛽ น้ำมันแก๊สโซฮอล 95 (2 ลิตร)", "📋 แถมทะเบียน + พรบ"]},
+  {brand:"Yamaha",cc:"125cc",code:"B6FK00",model:"FINN (สตาร์ทมือ,ล้อแม็ก,ดิสก์เบรค)",colors:"แดง ดำ ขาว",ct:52000,fin:"CT",rate:1.1,terms:42,gifts:["🎁 ตะกร้าหน้า", "🎁 หมวกกันน็อคครึ่งใบ", "🎁 เหล็กกันลาย", "🎁 ข้าวสาร 15 กก."]},
+  {brand:"Yamaha",cc:"125cc",code:"B6FP00",model:"FINN (สตาร์ทมือ,ล้อแม็ก,ดิสก์เบรก)",colors:"เขียว แดง เทา",ct:52800,fin:"CT",rate:1.1,terms:42,gifts:["🎁 ตะกร้าหน้า", "🎁 หมวกกันน็อคครึ่งใบ", "🎁 เหล็กกันลาย", "🎁 ข้าวสาร 15 กก."]},
+  {brand:"Yamaha",cc:"125cc",code:"B6FR00",model:"FINN (สตาร์ทมือ,ล้อแม็ก,ดิสก์เบรก/UBS)",colors:"แดง เทา ดำ",ct:54900,fin:"CT",rate:1.1,terms:42,gifts:["🎁 ตะกร้าหน้า", "🎁 หมวกกันน็อคครึ่งใบ", "🎁 เหล็กกันลาย", "🎁 ข้าวสาร 15 กก."]},
+  {brand:"Yamaha",cc:"125cc",code:"B6FU00",model:"FINN (สตาร์ทมือ,ล้อแม็ก,ดิสก์เบรก)",colors:"น้ำเงิน เขียว ฟ้า",ct:52700,fin:"CT",rate:1.1,terms:42,gifts:["🎁 ตะกร้าหน้า", "🎁 หมวกกันน็อคครึ่งใบ", "🎁 เหล็กกันลาย", "🎁 ข้าวสาร 15 กก."]},
+  {brand:"Yamaha",cc:"125cc",code:"B6FV00",model:"FINN (สตาร์ทมือ,ล้อแม็ก,ดิสก์เบรก/UBS)",colors:"ดำ เขียว เทา",ct:54900,fin:"CT",rate:1.1,terms:42,gifts:["🎁 ตะกร้าหน้า", "🎁 หมวกกันน็อคครึ่งใบ", "🎁 เหล็กกันลาย", "🎁 ข้าวสาร 15 กก."]},
+  {brand:"Yamaha",cc:"125cc",code:"DTO100",model:"FINN (สตาร์ทมือ,ล้อซี่ลวด,ดรัมเบรก)",colors:"ดำ",ct:46600,fin:"CT",rate:1.1,terms:42,gifts:["🎁 ตะกร้าหน้า", "🎁 หมวกกันน็อคครึ่งใบ", "🎁 เหล็กกันลาย"]},
+  {brand:"Yamaha",cc:"125cc",code:"DA6100",model:"FINN (สตาร์ทมือ,ดิสก์เบรก,ล้อแม็ก)",colors:"น้ำเงิน  เทา",ct:58500,fin:"CT",rate:1.1,terms:42,gifts:["🧥 เสื้อแจ็กเก็ต LHM 1 ตัว", "⛑️ หมวกกันน็อค 1 ใบ", "⛽ น้ำมันแก๊สโซฮอล 95 (2 ลิตร)", "📋 แถมทะเบียน + พรบ"]},
+  {brand:"Yamaha",cc:"125cc",code:"DA6200",model:"FINN (สตาร์ทมือ,ดิสก์เบรก,ล้อแม็ก)",colors:"ดำ   แดง",ct:56500,fin:"CT",rate:1.1,terms:42,gifts:["🧥 เสื้อแจ็กเก็ต LHM 1 ตัว", "⛑️ หมวกกันน็อค 1 ใบ", "⛽ น้ำมันแก๊สโซฮอล 95 (2 ลิตร)", "📋 แถมทะเบียน + พรบ"]},
+  {brand:"Yamaha",cc:"125cc",code:"DA6300",model:"FINN (สตาร์ทมือ,ดิสก์เบรก,ล้อซี่ลวด)",colors:"ดำ   แดง",ct:53800,fin:"CT",rate:1.1,terms:42,gifts:["🧥 เสื้อแจ็กเก็ต LHM 1 ตัว", "⛑️ หมวกกันน็อค 1 ใบ", "⛽ น้ำมันแก๊สโซฮอล 95 (2 ลิตร)", "📋 แถมทะเบียน + พรบ"]},
+  {brand:"Yamaha",cc:"155cc",code:"BAW600",model:"Exciter155 (สตาร์ทมือ,ดิสก์เบรค,ล้อแม๊ก)",colors:"ดำ แดง ส้ม",ct:87000,fin:"CT",rate:1.1,terms:42,gifts:[]},
+  {brand:"Yamaha",cc:"155cc",code:"BWK100",model:"Exciter155 (สตาร์ทมือ,ดิสก์เบรค,ล้อแม๊ก)",colors:"เทาน้ำเงิน ดำ",ct:93500,fin:"CT",rate:1.1,terms:42,gifts:[]},
+  {brand:"Yamaha",cc:"155cc",code:"BWK200",model:"Exciter155 (สตาร์ทมือ,ดิสก์เบรค,ล้อแม๊ก)",colors:"น้ำเงิน",ct:93500,fin:"CT",rate:1.1,terms:42,gifts:[]},
+  {brand:"Yamaha",cc:"155cc",code:"BWK300",model:"Exciter155 (สตาร์ทมือ,ดิสก์เบรค,ล้อแม๊กABS)",colors:"เทาเขียว แดงเทา",ct:93500,fin:"CT",rate:1.1,terms:42,gifts:[]},
+  {brand:"Yamaha",cc:"155cc",code:"BWK400",model:"Exciter155 (สตาร์ทมือ,ดิสก์เบรค,ล้อแม๊กABS)",colors:"น้ำเงิน",ct:93500,fin:"CT",rate:1.1,terms:42,gifts:[]},
+  {brand:"Yamaha",cc:"125cc",code:"D18100",model:"PG-1 (สตาร์ทมือ,ดิสก์เบรค,ล้อชี่ลวดABS)",colors:"ฟ้า แดง เทา น้ำตาล",ct:69500,fin:"CT",rate:1.1,terms:42,gifts:["🧥 เสื้อแจ็กเก็ต LHM 1 ตัว", "⛑️ หมวกกันน็อค 1 ใบ", "⛽ น้ำมันแก๊สโซฮอล 95 (2 ลิตร)", "📋 แถมทะเบียน + พรบ"]},
+  {brand:"Yamaha",cc:"125cc",code:"D18100A",model:"PG-1 (สตาร์ทมือ,ดิสก์เบรค,ล้อชี่ลวดABS+SET A)",colors:"ฟ้า",ct:73900,fin:"CT",rate:1.1,terms:42,gifts:["🧥 เสื้อแจ็กเก็ต LHM 1 ตัว", "⛑️ หมวกกันน็อค 1 ใบ", "⛽ น้ำมันแก๊สโซฮอล 95 (2 ลิตร)", "📋 แถมทะเบียน + พรบ"]},
+  {brand:"Yamaha",cc:"125cc",code:"D18100B",model:"PG-1 (สตาร์ทมือ,ดิสก์เบรค,ล้อชี่ลวดABS+SET B)",colors:"แดง",ct:77400,fin:"CT",rate:1.1,terms:42,gifts:["🧥 เสื้อแจ็กเก็ต LHM 1 ตัว", "⛑️ หมวกกันน็อค 1 ใบ", "⛽ น้ำมันแก๊สโซฮอล 95 (2 ลิตร)", "📋 แถมทะเบียน + พรบ"]},
+  {brand:"Yamaha",cc:"125cc",code:"D18100C",model:"PG-1 (สตาร์ทมือ,ดิสก์เบรค,ล้อชี่ลวดABS+SET C)",colors:"น้ำตาล",ct:77600,fin:"CT",rate:1.1,terms:42,gifts:["🧥 เสื้อแจ็กเก็ต LHM 1 ตัว", "⛑️ หมวกกันน็อค 1 ใบ", "⛽ น้ำมันแก๊สโซฮอล 95 (2 ลิตร)", "📋 แถมทะเบียน + พรบ"]},
+  {brand:"Yamaha",cc:"125cc",code:"D18300",model:"PG-1 (สตาร์ทมือ,ดิสก์เบรค,ล้อชี่ลวดABS)Special Edition Outdoor Fashion",colors:"ขาว",ct:81000,fin:"CT",rate:1.1,terms:42,gifts:["🧥 เสื้อแจ็กเก็ต LHM 1 ตัว", "⛑️ หมวกกันน็อค 1 ใบ", "⛽ น้ำมันแก๊สโซฮอล 95 (2 ลิตร)", "📋 แถมทะเบียน + พรบ"]},
+  {brand:"Yamaha",cc:"125cc",code:"BJK100",model:"Grand Filano Hybrid Y-Connected(สตาร์มือ-ล้อแม็ก-ดิสก์เบรค)",colors:"ฟ้า แดง น้ำเงิน เทา",ct:78000,fin:"CT",rate:1.1,terms:42,gifts:["🧥 เสื้อแจ็กเก็ต LHM 1 ตัว", "⛑️ หมวกกันน็อค 1 ใบ", "⛽ น้ำมันแก๊สโซฮอล 95 (2 ลิตร)", "📋 แถมทะเบียน + พรบ"]},
+  {brand:"Yamaha",cc:"125cc",code:"BJK300",model:"Grand Filano Hybrid (สตาร์มือ-ล้อแม็ก-ดิสก์เบรค)",colors:"แดง น้ำเงิน ดำ ชมพู",ct:76900,fin:"CT",rate:1.1,terms:42,gifts:["🧥 เสื้อแจ็กเก็ต LHM 1 ตัว", "⛑️ หมวกกันน็อค 1 ใบ", "⛽ น้ำมันแก๊สโซฮอล 95 (2 ลิตร)", "📋 แถมทะเบียน + พรบ"]},
+  {brand:"Yamaha",cc:"125cc",code:"BJK400",model:"Grand Filano Hybrid (สตาร์มือ-ล้อแม็ก-ดิสก์เบรคABS)",colors:"ขาว น้ำเงิน เทา",ct:82300,fin:"CT",rate:1.1,terms:42,gifts:["🧥 เสื้อแจ็กเก็ต LHM 1 ตัว", "⛑️ หมวกกันน็อค 1 ใบ", "⛽ น้ำมันแก๊สโซฮอล 95 (2 ลิตร)", "📋 แถมทะเบียน + พรบ"]},
+  {brand:"Yamaha",cc:"125cc",code:"BJK500 ,BJKA00",model:"Grand Filano Hybrid (สตาร์มือ-ล้อแม็ก-ดิสก์เบรค)",colors:"เทา ชมพู ขาว เขียว",ct:81000,fin:"CT",rate:1.1,terms:42,gifts:["🧥 เสื้อแจ็กเก็ต LHM 1 ตัว", "⛑️ หมวกกันน็อค 1 ใบ", "⛽ น้ำมันแก๊สโซฮอล 95 (2 ลิตร)", "📋 แถมทะเบียน + พรบ"]},
+  {brand:"Yamaha",cc:"125cc",code:"BJK600 ,BJKBOO",model:"Grand Filano Hybrid (สตาร์มือ-ล้อแม็ก-ดิสก์เบรคABS)",colors:"เทา น้ำเงิน เขียว",ct:87000,fin:"CT",rate:1.1,terms:42,gifts:["🧥 เสื้อแจ็กเก็ต LHM 1 ตัว", "⛑️ หมวกกันน็อค 1 ใบ", "⛽ น้ำมันแก๊สโซฮอล 95 (2 ลิตร)", "📋 แถมทะเบียน + พรบ"]},
+  {brand:"Yamaha",cc:"125cc",code:"BJK900",model:"Grand Filano Hybrid Special Edition",colors:"น้ำตาล",ct:94000,fin:"CT",rate:1.1,terms:42,gifts:["🧥 เสื้อแจ็กเก็ต LHM 1 ตัว", "⛑️ หมวกกันน็อค 1 ใบ", "⛽ น้ำมันแก๊สโซฮอล 95 (2 ลิตร)", "📋 แถมทะเบียน + พรบ"]},
+  {brand:"Yamaha",cc:"125cc",code:"BJKC00",model:"Grand Filano Hybrid (สตาร์มือ-ล้อแม็ก-ดิสก์เบรค)",colors:"เขียว ดำ น้ำเงิน เทา",ct:81000,fin:"CT",rate:1.1,terms:42,gifts:["🧥 เสื้อแจ็กเก็ต LHM 1 ตัว", "⛑️ หมวกกันน็อค 1 ใบ", "⛽ น้ำมันแก๊สโซฮอล 95 (2 ลิตร)", "📋 แถมทะเบียน + พรบ"]},
+  {brand:"Yamaha",cc:"125cc",code:"BJKD00",model:"Grand Filano Hybrid (สตาร์มือ-ล้อแม็ก-ดิสก์เบรคABS)",colors:"ฟ้า ฟ้า/ดำ ม่วง น้ำเงิน",ct:87000,fin:"CT",rate:1.1,terms:42,gifts:["🧥 เสื้อแจ็กเก็ต LHM 1 ตัว", "⛑️ หมวกกันน็อค 1 ใบ", "⛽ น้ำมันแก๊สโซฮอล 95 (2 ลิตร)", "📋 แถมทะเบียน + พรบ"]},
+  {brand:"Yamaha",cc:"125cc",code:"BJKEOO",model:"Grand Filano Hybrid (สตาร์มือ-ล้อแม็ก-ดิสก์เบรคABS)Special Edition Outdoor Fashion",colors:"น้ำตาล",ct:92300,fin:"CT",rate:1.1,terms:42,gifts:["🧥 เสื้อแจ็กเก็ต LHM 1 ตัว", "⛑️ หมวกกันน็อค 1 ใบ", "⛽ น้ำมันแก๊สโซฮอล 95 (2 ลิตร)", "📋 แถมทะเบียน + พรบ"]},
+  {brand:"Yamaha",cc:"125cc",code:"BKF400",model:"Fazzio Y-connected (สตาร์ทมือ,ล้อแม๊ก,ดิสก์เบรค) กุญแจ",colors:"ฟ้า ชมพู เทา",ct:65200,fin:"CT",rate:1.1,terms:42,gifts:["🧥 เสื้อแจ็กเก็ต LHM 1 ตัว", "⛑️ หมวกกันน็อค 1 ใบ", "⛽ น้ำมันแก๊สโซฮอล 95 (2 ลิตร)", "📋 แถมทะเบียน + พรบ"]},
+  {brand:"Yamaha",cc:"125cc",code:"BKF500",model:"Fazzio Y-connected (สตาร์ทมือ,ล้อแม๊ก,ดิสก์เบรค) รีโมท",colors:"น้ำตาลเหลือง เทาแดง ดำฟ้า",ct:67300,fin:"CT",rate:1.1,terms:42,gifts:["🧥 เสื้อแจ็กเก็ต LHM 1 ตัว", "⛑️ หมวกกันน็อค 1 ใบ", "⛽ น้ำมันแก๊สโซฮอล 95 (2 ลิตร)", "📋 แถมทะเบียน + พรบ"]},
+  {brand:"Yamaha",cc:"125cc",code:"BKF600",model:"Fazzio Y-connected (สตาร์ทมือ,ล้อแม๊ก,ดิสก์เบรค) กุญแจ",colors:"ดำ ชมพู เขียว",ct:61800,fin:"CT",rate:1.1,terms:42,gifts:["🧥 เสื้อแจ็กเก็ต LHM 1 ตัว", "⛑️ หมวกกันน็อค 1 ใบ", "⛽ น้ำมันแก๊สโซฮอล 95 (2 ลิตร)", "📋 แถมทะเบียน + พรบ"]},
+  {brand:"Yamaha",cc:"125cc",code:"BKF700",model:"Fazzio Y-connected (สตาร์ทมือ,ล้อแม๊ก,ดิสก์เบรค) รีโมท",colors:"ขาวน้ำเงิน เขียวขาว น้ำเงินชมพู",ct:64500,fin:"CT",rate:1.1,terms:42,gifts:["🧥 เสื้อแจ็กเก็ต LHM 1 ตัว", "⛑️ หมวกกันน็อค 1 ใบ", "⛽ น้ำมันแก๊สโซฮอล 95 (2 ลิตร)", "📋 แถมทะเบียน + พรบ"]},
+  {brand:"Yamaha",cc:"125cc",code:"BKFDOO",model:"Fazzio Y-connected (สตาร์ทมือ,ล้อแม๊ก,ดิสก์เบรค) รีโมท",colors:"เขียว แดงน้ำเงิน เทาเหลือง",ct:64500,fin:"CT",rate:1.1,terms:42,gifts:["🧥 เสื้อแจ็กเก็ต LHM 1 ตัว", "⛑️ หมวกกันน็อค 1 ใบ", "⛽ น้ำมันแก๊สโซฮอล 95 (2 ลิตร)", "📋 แถมทะเบียน + พรบ"]},
+  {brand:"Yamaha",cc:"125cc",code:"BKFE00",model:"Fazzio Y-connected (สตาร์ทมือ,ล้อแม๊ก,ดิสก์เบรค) Special Edition Outdoor Fashion",colors:"เหลือง/เขียว",ct:71800,fin:"CT",rate:1.1,terms:42,gifts:["🧥 เสื้อแจ็กเก็ต LHM 1 ตัว", "⛑️ หมวกกันน็อค 1 ใบ", "⛽ น้ำมันแก๊สโซฮอล 95 (2 ลิตร)", "📋 แถมทะเบียน + พรบ"]},
+  {brand:"Yamaha",cc:"125cc",code:"BKFB00",model:"Fazzio HYBRID LITE (สตาร์ทมือ,ล้อแม๊ก,ดิสก์เบรค) กุญแจ",colors:"ดำ ชมพู เขียว",ct:60500,fin:"CT",rate:1.1,terms:42,gifts:["🧥 เสื้อแจ็กเก็ต LHM 1 ตัว", "⛑️ หมวกกันน็อค 1 ใบ", "⛽ น้ำมันแก๊สโซฮอล 95 (2 ลิตร)", "📋 แถมทะเบียน + พรบ"]},
+  {brand:"Yamaha",cc:"125cc",code:"BKFFOO",model:"Fazzio HYBRID LITE (สตาร์ทมือ,ล้อแม๊ก,ดิสก์เบรค) กุญแจ",colors:"แดง เทา เหลือง ดำ",ct:60500,fin:"CT",rate:1.1,terms:42,gifts:["🧥 เสื้อแจ็กเก็ต LHM 1 ตัว", "⛑️ หมวกกันน็อค 1 ใบ", "⛽ น้ำมันแก๊สโซฮอล 95 (2 ลิตร)", "📋 แถมทะเบียน + พรบ"]},
+  {brand:"Yamaha",cc:"155cc",code:"BBR500",model:"AEROX 155 ABS Version (สตาร์ทมือ,ล้อแม็ก,ดิสก์เบรค)",colors:"แดง น้ำเงิน",ct:77500,fin:"CT",rate:1.1,terms:42,gifts:["🎁 กระเป๋าเดลิเวอรี่"]},
+  {brand:"Yamaha",cc:"155cc",code:"BBRB00",model:"AEROX 155 (สตาร์ทมือ,ล้อแม็ก,ดิสก์เบรค)",colors:"ขาวแดง เทาดำ",ct:80500,fin:"CT",rate:1.1,terms:42,gifts:["🎁 กระเป๋าเดลิเวอรี่"]},
+  {brand:"Yamaha",cc:"155cc",code:"BBRC00",model:"AEROX 155 ABS Version (สตาร์ทมือ,ล้อแม็ก,ดิสก์เบรค ABS)",colors:"เทาน้ำเงิน ม่วงดำ",ct:93000,fin:"CT",rate:1.1,terms:42,gifts:["🎁 กระเป๋าเดลิเวอรี่"]},
+  {brand:"Yamaha",cc:"155cc",code:"BBRE00",model:"AEROX 155 (สตาร์ทมือ,ดิสก์เบรค,ล้อแม็ก)",colors:"ดำ เทาดำ น้ำเงินฟ้า",ct:81000,fin:"CT",rate:1.1,terms:42,gifts:[]},
+  {brand:"Yamaha",cc:"155cc",code:"BBRF00",model:"AEROX 155 (สตาร์ทมือ,ดิสก์เบรค,ล้อแม็ก ABS)",colors:"เทาม่วง",ct:93000,fin:"CT",rate:1.1,terms:42,gifts:[]},
+  {brand:"Yamaha",cc:"155cc",code:"BBRG00",model:"AEROX 155 (สตาร์ทมือ,ดิสก์เบรค,ล้อแม็ก ABS)",colors:"น้ำเงิน",ct:93000,fin:"CT",rate:1.1,terms:42,gifts:[]},
+  {brand:"Yamaha",cc:"155cc",code:"BWR100",model:"AEROX 155 (สตาร์ทมือ,ดิสก์เบรค,ล้อแม็กABS)",colors:"เทาน้ำเงิน ดำเทา",ct:93000,fin:"CT",rate:1.1,terms:42,gifts:[]},
+  {brand:"Yamaha",cc:"155cc",code:"BWR200",model:"AEROX 155 (สตาร์ทมือ,ดิสก์เบรค,ล้อแม็ก ABS)",colors:"น้ำเงิน",ct:93000,fin:"CT",rate:1.1,terms:42,gifts:[]},
+  {brand:"Yamaha",cc:"155cc",code:"B1V800",model:"XSR155 (สตาร์ทมือ-ล้อแม็ก ดิสก์เบรค)",colors:"เทา ฟ้า",ct:104000,fin:"CT",rate:1.1,terms:42,gifts:[]},
+  {brand:"Yamaha",cc:"155cc",code:"B1V900",model:"XSR155 (สตาร์ทมือ-ล้อแม็ก ดิสก์เบรค)",colors:"น้ำเงิน ดำ",ct:104000,fin:"CT",rate:1.1,terms:42,gifts:[]},
+  {brand:"Yamaha",cc:"155cc",code:"B1V700",model:"XSR155 (สตาร์ทมือ-ล้อแม็ก ดิสก์เบรค)",colors:"ขาวแดง",ct:105500,fin:"CT",rate:1.1,terms:42,gifts:[]},
+  {brand:"Yamaha",cc:"155cc",code:"B1T500",model:"NMAX (สตาร์ทมือ,ล้อแม็ก,ดิสก์เบรค ABS)",colors:"ดำ เทา",ct:110000,fin:"CT",rate:1.1,terms:42,gifts:[]},
+  {brand:"Yamaha",cc:"155cc",code:"BBB300",model:"NMAX Y-Connected (สตาร์ทมือ,ล้อแม็ก,ดิสก์เบรค ABS)",colors:"แดง เทา เขียว",ct:114000,fin:"CT",rate:1.1,terms:42,gifts:[]},
+  {brand:"Yamaha",cc:"155cc",code:"BBB400",model:"NMAX Y-Connected (สตาร์ทมือ,ล้อแม็ก,ดิสก์เบรค ABS)",colors:"แดง เทา เขียว",ct:114000,fin:"CT",rate:1.1,terms:42,gifts:[]},
+  {brand:"Yamaha",cc:"155cc",code:"BBB500",model:"NMAX (สตาร์ทมือ,ล้อแม็ก,ดิสก์เบรค ABS)",colors:"แดง เทา เขียว",ct:112500,fin:"CT",rate:1.1,terms:42,gifts:[]},
+  {brand:"Yamaha",cc:"155cc",code:"BTF100",model:"NMAX (สตาร์ทมือ,ล้อแม็ก,ดิสก์เบรค ABS)",colors:"ขาว ดำ แดง ฟ้า",ct:118600,fin:"CT",rate:1.1,terms:42,gifts:[]},
+  {brand:"Yamaha",cc:"155cc",code:"BTF200",model:"NMAX (สตาร์ทมือ,ล้อแม็ก,ดิสก์เบรค ABS)",colors:"ขาว ดำ แดง น้ำเงิน",ct:118900,fin:"CT",rate:1.1,terms:42,gifts:[]},
+  {brand:"Yamaha",cc:"155cc",code:"BTF300",model:"NMAX 25th (สตาร์ทมือ,ล้อแม็ก,ดิสก์เบรค ABS)",colors:"ดำ เทา",ct:129300,fin:"CT",rate:1.1,terms:42,gifts:[]},
+  {brand:"Yamaha",cc:"155cc",code:"BTM100",model:"NMAX TECHMAX (สตาร์ทมือ,ล้อแม็ก,ดิสก์เบรค ABS)",colors:"น้ำตาล เทา",ct:136000,fin:"CT",rate:1.1,terms:42,gifts:[]},
+  {brand:"Yamaha",cc:"155cc",code:"BTM200",model:"NMAX TECHMAX (สตาร์ทมือ,ล้อแม็ก,ดิสก์เบรค ABS)",colors:"เทาดำ",ct:136000,fin:"CT",rate:1.1,terms:42,gifts:[]},
+  {brand:"Yamaha",cc:"155cc",code:"BNC200",model:"YZF-R15 (สตาร์ทมือ-ล้อแม็ก ดิสก์เบรค ABS)",colors:"เทาดำ",ct:135000,fin:"CT",rate:1.1,terms:42,gifts:[]},
+  {brand:"Yamaha",cc:"155cc",code:"BNC300",model:"YZF-R15 (สตาร์ทมือ-ล้อแม็ก ดิสก์เบรค ABS)",colors:"ขาวแดง",ct:137000,fin:"CT",rate:1.1,terms:42,gifts:[]},
+  {brand:"Yamaha",cc:"155cc",code:"BNC400",model:"YZF-R15 (สตาร์ทมือ-ล้อแม็ก ดิสก์เบรค )",colors:"น้ำเงิน ดำ เทา",ct:121400,fin:"CT",rate:1.1,terms:42,gifts:[]},
+  {brand:"Yamaha",cc:"155cc",code:"BNC900",model:"YZF-R15 (สตาร์ทมือ-ล้อแม็ก ดิสก์เบรค )",colors:"น้ำเงิน ดำ ขาวเทาน้ำตาล",ct:121500,fin:"CT",rate:1.1,terms:42,gifts:[]},
+  {brand:"Yamaha",cc:"155cc",code:"BNCA00",model:"YZF-R15 (สตาร์ทมือ-ล้อแม็ก ดิสก์เบรคABS)",colors:"ดำเทา",ct:131700,fin:"CT",rate:1.1,terms:42,gifts:[]},
+  {brand:"Yamaha",cc:"155cc",code:"BNCBOO",model:"YZF-R15 (สตาร์ทมือ-ล้อแม็ค ดิสก์เบรคABS)",colors:"ขาวแดง",ct:138700,fin:"CT",rate:1.1,terms:42,gifts:[]},
+  {brand:"Yamaha",cc:"155cc",code:"B7D500",model:"MT-15 (สตาร์ทมือ-ล้อแม็ก ดิสก์เบรค)",colors:"น้ำเงิน เทาเขียว ดำ",ct:109500,fin:"CT",rate:1.1,terms:42,gifts:[]},
+  {brand:"Yamaha",cc:"155cc",code:"B3M500",model:"WR155R (สตาร์ทมือ ล้อซี่ลวด ดิสก์เบรค)",colors:"น้ำเงิน ดำ",ct:105000,fin:"CT",rate:1.1,terms:42,gifts:[]},
+  {brand:"Yamaha",cc:"155cc",code:"B3MA00",model:"WR155R r (สตาร์ทมือ ล้อซี่ลวด ดิสก์เบรค)",colors:"ดำ น้ำเงิน",ct:118000,fin:"CT",rate:1.1,terms:42,gifts:[]},
+  {brand:"Yamaha",cc:"250cc+",code:"BKA200",model:"XMAX (สตาร์ทมือ,ล้อแม็ก,ดิสก์เบรค ABS)",colors:"แดงดำ เทา ดำ",ct:189900,fin:"AY",rate:0.7083,terms:60,gifts:["🧥 เสื้อแจ็กเก็ต 1 ตัว", "⛑️ หมวกกันน็อคเต็มใบ 1 ใบ", "⛽ น้ำมันแก๊สโซฮอล 95 (2 ลิตร)", "💰 ช่วยดาวน์ 23,000 บาท"]},
+  {brand:"Yamaha",cc:"250cc+",code:"BKAC00",model:"XMAX TECHMAX (สตาร์ทมือ,ล้อแม็ก,ดิสก์เบรคABS)โช๊คOHLINS",colors:"น้ำตาลดำ",ct:224900,fin:"AY",rate:0.7083,terms:60,gifts:["🧥 เสื้อแจ็กเก็ต 1 ตัว", "⛑️ หมวกกันน็อคเต็มใบ 1 ใบ", "⛽ น้ำมันแก๊สโซฮอล 95 (2 ลิตร)", "💰 ช่วยดาวน์ 23,000 บาท"]},
+  {brand:"Yamaha",cc:"250cc+",code:"BKAT00",model:"XMAX (สตาร์ทมือ,ล้อแม็ก,ดิสก์เบรค ABS)",colors:"ดำเทา เทา ดำ แดง",ct:176100,fin:"AY",rate:0.7083,terms:60,gifts:["🧥 เสื้อแจ็กเก็ต 1 ตัว", "⛑️ หมวกกันน็อคเต็มใบ 1 ใบ", "⛽ น้ำมันแก๊สโซฮอล 95 (2 ลิตร)", "💰 ช่วยดาวน์ 10,000 บาท"]},
+  {brand:"Yamaha",cc:"250cc+",code:"BKAV00",model:"XMAX (สตาร์ทมือ,ล้อแม็ก,ดิสก์เบรค ABS)",colors:"เทา",ct:176100,fin:"AY",rate:0.7083,terms:60,gifts:["🧥 เสื้อแจ็กเก็ต 1 ตัว", "⛑️ หมวกกันน็อคเต็มใบ 1 ใบ", "⛽ น้ำมันแก๊สโซฮอล 95 (2 ลิตร)", "💰 ช่วยดาวน์ 10,000 บาท"]},
+  {brand:"Yamaha",cc:"250cc+",code:"DR9200",model:"XMAX (สตาร์ทมือ,ล้อแม็ก,ดิสก์เบรค ABS)",colors:"ดำเทา เทา น้ำเงิน แดง",ct:176100,fin:"AY",rate:0.7083,terms:60,gifts:["🧥 เสื้อแจ็กเก็ต 1 ตัว", "⛑️ หมวกกันน็อคเต็มใบ 1 ใบ", "⛽ น้ำมันแก๊สโซฮอล 95 (2 ลิตร)", "💰 ช่วยดาวน์ 10,000 บาท"]},
+  {brand:"Yamaha",cc:"250cc+",code:"DR9400",model:"XMAX 25th (สตาร์ทมือ,ล้อแม็ก,ดิสก์เบรค ABS)",colors:"ดำ",ct:193000,fin:"AY",rate:0.7083,terms:60,gifts:["🧥 เสื้อแจ็กเก็ต 1 ตัว", "⛑️ หมวกกันน็อคเต็มใบ 1 ใบ", "⛽ น้ำมันแก๊สโซฮอล 95 (2 ลิตร)", "💰 ช่วยดาวน์ 10,000 บาท"]},
+  {brand:"Yamaha",cc:"250cc+",code:"BKAW00",model:"XMAX TECHMAX (สตาร์ทมือ,ล้อแม็ก,ดิสก์เบรค ABS)",colors:"เทาดำ",ct:202500,fin:"AY",rate:0.7083,terms:60,gifts:["🧥 เสื้อแจ็กเก็ต 1 ตัว", "⛑️ หมวกกันน็อคเต็มใบ 1 ใบ", "⛽ น้ำมันแก๊สโซฮอล 95 (2 ลิตร)", "💰 ช่วยดาวน์ 10,000 บาท"]},
+  {brand:"Yamaha",cc:"250cc+",code:"B02P00",model:"YZF-R3 (สตาร์ทมือ,ล้อแม็ก,ดิสก์เบรค ABS)",colors:"น้ำเงินดำ ดำ ขาวดำ",ct:188000,fin:"AY",rate:0.7083,terms:60,gifts:["🧥 เสื้อแจ็กเก็ต 1 ตัว", "⛑️ หมวกกันน็อคเต็มใบ 1 ใบ", "⛽ น้ำมันแก๊สโซฮอล 95 (2 ลิตร)", "🎽 เสื้อแจ็กเก็ต YAMAHA X TAICHI 2 ตัว (มูลค่า 7,000 บาท)"]},
+  {brand:"Yamaha",cc:"250cc+",code:"B5L600",model:"YZF-R3 (สตาร์ทมือ,ล้อแม็ก,ดิสก์เบรค)",colors:"น้ำเงินดำ ดำ แดงเทา",ct:196000,fin:"AY",rate:0.7083,terms:60,gifts:["🧥 เสื้อแจ็กเก็ต 1 ตัว", "⛑️ หมวกกันน็อคเต็มใบ 1 ใบ", "⛽ น้ำมันแก๊สโซฮอล 95 (2 ลิตร)", "🎽 เสื้อแจ็กเก็ต YAMAHA X TAICHI 2 ตัว (มูลค่า 7,000 บาท)"]},
+  {brand:"Yamaha",cc:"250cc+",code:"B2XW00",model:"YZF-R3 (สตาร์ทมือ,ล้อแม็ก,ดิสก์เบรคABS)",colors:"น้ำเงินดำ",ct:208200,fin:"AY",rate:0.7083,terms:60,gifts:["🧥 เสื้อแจ็กเก็ต 1 ตัว", "⛑️ หมวกกันน็อคเต็มใบ 1 ใบ", "⛽ น้ำมันแก๊สโซฮอล 95 (2 ลิตร)", "🎽 เสื้อแจ็กเก็ต YAMAHA X TAICHI 2 ตัว (มูลค่า 7,000 บาท)"]},
+  {brand:"Yamaha",cc:"250cc+",code:"BRA900",model:"YZF-R3 (สตาร์ทมือ,ล้อแม็ก,ดิสก์เบรค)",colors:"น้ำเงินดำ ขาวน้ำเงิน",ct:208200,fin:"AY",rate:0.7083,terms:60,gifts:["🧥 เสื้อแจ็กเก็ต 1 ตัว", "⛑️ หมวกกันน็อคเต็มใบ 1 ใบ", "⛽ น้ำมันแก๊สโซฮอล 95 (2 ลิตร)", "🎽 เสื้อแจ็กเก็ต YAMAHA X TAICHI 2 ตัว (มูลค่า 7,000 บาท)"]},
+  {brand:"Yamaha",cc:"250cc+",code:"B5L700",model:"YZF-R3 Movistar (สตาร์ทมือ,ล้อแม็ก,ดิสก์เบรค)",colors:"น้ำเงิน",ct:199500,fin:"AY",rate:0.7083,terms:60,gifts:["🧥 เสื้อแจ็กเก็ต 1 ตัว", "⛑️ หมวกกันน็อคเต็มใบ 1 ใบ", "⛽ น้ำมันแก๊สโซฮอล 95 (2 ลิตร)", "🎽 เสื้อแจ็กเก็ต YAMAHA X TAICHI 2 ตัว (มูลค่า 7,000 บาท)"]},
+  {brand:"Yamaha",cc:"250cc+",code:"B08900",model:"MT-03 (สตาร์ทมือ,ล้อแม็ก,ดิสก์เบรค ABS)",colors:"น้ำเงินดำ เทาดำเหลือง ดำ",ct:180000,fin:"AY",rate:0.7083,terms:60,gifts:["🧥 เสื้อแจ็กเก็ต 1 ตัว", "⛑️ หมวกกันน็อคเต็มใบ 1 ใบ", "⛽ น้ำมันแก๊สโซฮอล 95 (2 ลิตร)", "🎽 เสื้อแจ็กเก็ต YAMAHA X TAICHI 2 ตัว (มูลค่า 7,000 บาท)"]},
+  {brand:"Yamaha",cc:"250cc+",code:"BEV200",model:"MT-03 (สตาร์ทมือ,ล้อแม็ก,ดิสก์เบรค)",colors:"เทา ดำ",ct:196500,fin:"AY",rate:0.7083,terms:60,gifts:["🧥 เสื้อแจ็กเก็ต 1 ตัว", "⛑️ หมวกกันน็อคเต็มใบ 1 ใบ", "⛽ น้ำมันแก๊สโซฮอล 95 (2 ลิตร)", "🎽 เสื้อแจ็กเก็ต YAMAHA X TAICHI 2 ตัว (มูลค่า 7,000 บาท)"]},
+  {brand:"Yamaha",cc:"250cc+",code:"B9FC00",model:"SR400 (สตาร์ทเท้า ล้อซี่ลวด ดิสก์เบรค)",colors:"เทา แดง",ct:298000,fin:"AY",rate:0.417,terms:60,gifts:["🧥 เสื้อแจ็กเก็ต 1 ตัว", "⛑️ หมวกกันน็อคเต็มใบ 1 ใบ", "⛽ น้ำมันแก๊สโซฮอล 95 (2 ลิตร)", "💰 ช่วยดาวน์ 10,000 บาท"]},
+  {brand:"Yamaha",cc:"250cc+",code:"B9FB00",model:"SR400 (สตาร์ทเท้า ล้อซี่ลวด ดิสก์เบรค)",colors:"ดำ",ct:315000,fin:"AY",rate:0.417,terms:60,gifts:["🧥 เสื้อแจ็กเก็ต 1 ตัว", "⛑️ หมวกกันน็อคเต็มใบ 1 ใบ", "⛽ น้ำมันแก๊สโซฮอล 95 (2 ลิตร)", "💰 ช่วยดาวน์ 10,000 บาท"]}
+];
+const TERMS=[12,18,24,36,42,48];
+const TERMS_AY=[18,24,30,36,42,48,60];
+// AY rate tier ตาม % ดาวน์
+function getAYRate(price, down, months){
+  if(months > 48) return 8.5;  // >48 งวด ใช้ 8.50%/ปี เสมอ
+  const pct = down / price * 100;
+  if(pct >= 15) return 4.5;
+  if(pct >= 10) return 7.0;
+  if(pct >= 5)  return 7.5;
+  return 8.0;
+}
+
+const PROMO_DOWN={"BKF400": 3500, "BKF500": 3500, "BJK100": 3000, "BJK300": 3000, "BJK400": 3000, "B1T500": 5000, "BBB300": 5000, "BBB400": 5000, "BBB500": 5000, "BTF100": 5000, "BTF200": 5000, "BTM100": 5000, "BTM200": 5000, "BKA200": 23000, "BKAC00": 23000, "BKAT00": 10000, "BKAV00": 10000, "DR9200": 10000, "DR9400": 10000, "BKAW00": 10000, "B9FC00": 10000, "B9FB00": 10000, "AFS110KDBT TH": 5000, "AFS110MSBT TH": 5000, "AFS110MSBT 2TH": 5000, "AFS125CSFSTH": 3000, "AFS125MSBTTH": 3000, "NHX125STH": 3000, "NHX125S2TH": 3000, "ACF110BTT 2TH": 10000, "ACF110CBTT 3TH": 10000, "ACF110CBTT TH": 7000, "ACF110CBTT 2TH (TH1)": 7000, "BTF300": 5000};
+const BIKE_IMGS={"NBC110MDFRTH": ["https://www.thaihonda.co.th/honda/images/SuperCub110/2024/Colors/NHA-01_Pearl-Shining-Yellow.png"], "NBC110MSBTTH": ["https://www.thaihonda.co.th/honda/images/SuperCub110/2024/Colors/NHA-02_Pearl-Cool-White.png"], "NBC110MSBT2TH": ["https://www.thaihonda.co.th/honda/images/SuperCub110/2024/Colors/NHA-02_Pearl-Cool-White.png"], "NBC110MSBT2TH(TH1)": ["https://www.thaihonda.co.th/honda/images/SuperCub110/2024/Colors/NHA-03_Pearl-Glare-White.png"], "AFS110KDBT TH": ["https://www.thaihonda.co.th/honda/images/Wave110i/2024/Colors/NHB-01_Pearl-Nightstar-Black.png"], "AFS110MSBT TH": ["https://www.thaihonda.co.th/honda/images/Wave110i/2024/Colors/NHB-01_Pearl-Nightstar-Black.png"], "AFS110MSBT 2TH": ["https://www.thaihonda.co.th/honda/images/Wave110i/2024/Colors/NHB-01_Pearl-Nightstar-Black.png"], "AFS110MCBT TH": ["https://www.thaihonda.co.th/honda/images/Wave110i/2024/Colors/NHB-02_Banana-Yellow-Black.png"], "AFS110MCBT 2TH": ["https://www.thaihonda.co.th/honda/images/Wave110i/2024/Colors/NHB-02_Banana-Yellow-Black.png"], "AFS110MCBT 3TH": ["https://www.thaihonda.co.th/honda/images/Wave110i/2024/Colors/NHB-02_Banana-Yellow-Black.png"], "ACF110BTT 2TH": ["https://www.thaihonda.co.th/honda/images/Scoopy/2024/Colors/NHA-01_Matte-Ballad-Rose-Metallic.png"], "ACF110CBTT 3TH": ["https://www.thaihonda.co.th/honda/images/Scoopy/2024/Colors/NHB-01_Black.png"], "ACF110CBTT TH": ["https://www.thaihonda.co.th/honda/images/Scoopy/2024/Colors/NHB-01_Black.png"], "ACF110CBTT 2TH (TH1)": ["https://www.thaihonda.co.th/honda/images/Scoopy/2024/Colors/NHA-01_Matte-Ballad-Rose-Metallic.png"], "AFS125CSFSTH": ["https://www.thaihonda.co.th/honda/images/Wave125/2024/Colors/NHA-01_Black.png"], "AFS125MSBTTH": ["https://www.thaihonda.co.th/honda/images/Wave125/2024/Colors/NHA-01_Black.png"], "AFS125CSBTTH": ["https://www.thaihonda.co.th/honda/images/Wave125/2024/Colors/NHB-01_Pearl-Nightstar-Black.png"], "AFS125CSBT2TH": ["https://www.thaihonda.co.th/honda/images/Wave125/2024/Colors/NHB-01_Pearl-Nightstar-Black.png"], "NHX125STH": ["https://www.thaihonda.co.th/honda/images/Lead125/2024/Colors/NHA-01_Pearl-Cool-White.png"], "NHX125S2TH": ["https://www.thaihonda.co.th/honda/images/Lead125/2024/Colors/NHA-01_Pearl-Cool-White.png"], "NHX125T TH": ["https://www.thaihonda.co.th/honda/images/Lead125/2024/Colors/NHA-02_Black.png"], "NHX125AT TH": ["https://www.thaihonda.co.th/honda/images/Lead125/2024/Colors/NHA-02_Black.png"], "ACB125BTPTH": ["https://www.thaihonda.co.th/honda/images/Click125i/2024/Colors/NHA-01_Black.png"], "ACB125CBTPTH": ["https://www.thaihonda.co.th/honda/images/Click125i/2024/Colors/NHA-02_Red-Black.png"], "MSX125RTH": ["https://www.thaihonda.co.th/honda/images/Grom125/2024/Colors/NHA-01_Red-Black.png"], "MSX125AR2TH": ["https://www.thaihonda.co.th/honda/images/Grom125/2024/Colors/NHA-01_Red-Black.png"], "ACF125CBSTH": ["https://www.thaihonda.co.th/honda/images/Giorno125/2024/Colors/NHA-01_Black.png"], "ACF125CBTTH": ["https://www.thaihonda.co.th/honda/images/Giorno125/2024/Colors/NHA-01_Black.png"], "ACF125CASTH": ["https://www.thaihonda.co.th/honda/images/Giorno125/2024/Colors/NHB-01_Pearl-Cool-White-Black.png"], "ACF125CATTH": ["https://www.thaihonda.co.th/honda/images/Giorno125/2024/Colors/NHB-01_Pearl-Cool-White-Black.png"], "CBR150RAR5TH": ["https://www.thaihonda.co.th/honda/images/CBR150R/2024/Colors/NHA-01_Grand-Prix-Red.png"], "CBR150RAR9TH": ["https://www.thaihonda.co.th/honda/images/CBR150R/2024/Colors/NHB-01_Matte-Black.png"], "CBR150RASTH": ["https://www.thaihonda.co.th/honda/images/CBR150R/2024/Colors/NHB-01_Matte-Black.png"], "CBR150RAS4TH": ["https://www.thaihonda.co.th/honda/images/CBR150R/2024/Colors/NHA-01_Grand-Prix-Red.png"], "CBF150NARTH": ["https://www.thaihonda.co.th/honda/images/CB150R/2024/Colors/NHA-01_Matte-Gun-Powder-Black.png"], "ACB160CATRTH": ["https://www.thaihonda.co.th/honda/images/Click160/2024/Colors/NHA-01_Black.png"], "ACB160CATR2TH": ["https://www.thaihonda.co.th/honda/images/Click160/2024/Colors/NHA-01_Black.png"], "WW160ASTH": ["https://www.thaihonda.co.th/honda/images/PCX160/2024/Colors/NHA-01_Pearl-Nightstar-Black.png"], "WW160SSTH": ["https://www.thaihonda.co.th/honda/images/PCX160/2024/Colors/NHB-01_Red-Black.png"], "WW160SSTH(TH1)": ["https://www.thaihonda.co.th/honda/images/PCX160/2024/Colors/NHB-01_Red-Black.png"], "ADV160AT3TH": ["https://www.thaihonda.co.th/honda/images/ADV160/2024/Colors/NHA-01_Pearl-Glare-White.png"], "ADV160AT7TH": ["https://www.thaihonda.co.th/honda/images/ADV160/2024/Colors/NHB-01_Pearl-Nightstar-Black.png"], "ADV160AT7TH (TH1)": ["https://www.thaihonda.co.th/honda/images/ADV160/2024/Colors/NHB-01_Pearl-Nightstar-Black.png"], "RST9004T 4TH": ["https://www.thaihonda.co.th/honda/images/UC3/2024/Colors/NHA-01_Pearl-Cool-White.png"], "RST9004T 5TH": ["https://www.thaihonda.co.th/honda/images/UC3/2024/Colors/NHB-01_Pearl-Nightstar-Black.png"], "ADV350APTH": ["https://www.thaihonda.co.th/honda/images/ADV350/2024/Colors/NHA-01_Matt-Gunpowder-Black-Metallic.png"], "ADV350AP3TH": ["https://www.thaihonda.co.th/honda/images/ADV350/2024/Colors/NHA-01_Matt-Gunpowder-Black-Metallic.png"], "ADV350AR3TH": ["https://www.thaihonda.co.th/honda/images/ADV350/2024/Colors/NHA-01_Matt-Gunpowder-Black-Metallic.png"], "ADV350AS3TH": ["https://www.thaihonda.co.th/honda/images/ADV350/2024/Colors/NHA-01_Matt-Gunpowder-Black-Metallic.png"], "CRF300LDPTH": ["https://www.thaihonda.co.th/honda/images/CRF300L/2024/Colors/NHA-01_Rally-Red.png"], "CRF300LDP2TH": ["https://www.thaihonda.co.th/honda/images/CRF300L/2024/Colors/NHA-01_Rally-Red.png"], "CRF300LRPTH": ["https://www.thaihonda.co.th/honda/images/CRF300Rally/2024/Colors/NHA-01_Grand-Prix-Red.png"], "CRF300LDASTH": ["https://www.thaihonda.co.th/honda/images/CRF300L/2024/Colors/NHA-01_Rally-Red.png"], "CRF300LDAS2TH": ["https://www.thaihonda.co.th/honda/images/CRF300L/2024/Colors/NHB-01_Gray.png"], "CRF300LRASTH": ["https://www.thaihonda.co.th/honda/images/CRF300Rally/2024/Colors/NHA-01_Grand-Prix-Red.png"], "CBF300NAPTH": ["https://www.thaihonda.co.th/honda/images/CB300R/2024/Colors/NHA-01_Pearl-Nightstar-Black.png"], "CBR250S3AP7TH": ["https://www.thaihonda.co.th/honda/images/CBR250RR/2024/Colors/NHA-01_Grand-Prix-Red.png"], "CBR300RAF5TH": ["https://www.thaihonda.co.th/honda/images/CBR300R/2024/Colors/NHA-01_Orange.png"], "CL300APTH": ["https://www.thaihonda.co.th/honda/images/CL300/2024/Colors/NHA-01_Pearl-Glare-White.png"], "CL300ASTH": ["https://www.thaihonda.co.th/honda/images/CL300/2024/Colors/NHB-01_Pearl-Nightstar-Black.png"], "CB300FAFTH": ["https://www.thaihonda.co.th/honda/images/CB300F/2024/Colors/NHA-01_Red-Black.png"], "CMX300ASTH": ["https://www.thaihonda.co.th/honda/images/Rebel300/2024/Colors/NHA-01_Pearl-Nightstar-Black.png"], "CMX300A3STH": ["https://www.thaihonda.co.th/honda/images/Rebel300/2024/Colors/NHA-01_Pearl-Nightstar-Black.png"], "NSS350APTH": ["https://www.thaihonda.co.th/honda/images/Forza350/2024/Colors/NHA-01_Pearl-Nightstar-Black.png"], "NSS350AS2TH": ["https://www.thaihonda.co.th/honda/images/Forza350/2024/Colors/NHA-01_Pearl-Nightstar-Black.png"], "B6FK00": ["https://www.yamaha-motor.co.th/sites/default/files/finn-red.png"], "B6FP00": ["https://www.yamaha-motor.co.th/sites/default/files/finn-green.png"], "B6FR00": ["https://www.yamaha-motor.co.th/sites/default/files/finn-red.png"], "B6FU00": ["https://www.yamaha-motor.co.th/sites/default/files/finn-blue.png"], "B6FV00": ["https://www.yamaha-motor.co.th/sites/default/files/finn-black.png"], "B6FW00": ["https://www.yamaha-motor.co.th/sites/default/files/finn-sp.png"], "B6FS00": ["https://www.yamaha-motor.co.th/sites/default/files/finn-black.png"], "B6FT00": ["https://www.yamaha-motor.co.th/sites/default/files/finn-black.png"], "DTO100": ["https://www.yamaha-motor.co.th/sites/default/files/finn-black.png"], "BKFB00": ["https://www.yamaha-motor.co.th/sites/default/files/fazzio-black.png"], "BKFF00": ["https://www.yamaha-motor.co.th/sites/default/files/fazzio-black.png"], "BKF400": ["https://www.yamaha-motor.co.th/sites/default/files/fazzio-blue.png"], "BKF500": ["https://www.yamaha-motor.co.th/sites/default/files/fazzio-brown.png"], "BKF600": ["https://www.yamaha-motor.co.th/sites/default/files/fazzio-black.png"], "BKF700": ["https://www.yamaha-motor.co.th/sites/default/files/fazzio-white.png"], "BKF800": ["https://www.yamaha-motor.co.th/sites/default/files/fazzio-fila.png"], "BJK100": ["https://www.yamaha-motor.co.th/sites/default/files/grand-filano-blue.png"], "BJK300": ["https://www.yamaha-motor.co.th/sites/default/files/grand-filano-red.png"], "BJK400": ["https://www.yamaha-motor.co.th/sites/default/files/grand-filano-white.png"], "BJK500": ["https://www.yamaha-motor.co.th/sites/default/files/grand-filano-gray.png"], "BJK600": ["https://www.yamaha-motor.co.th/sites/default/files/grand-filano-gray.png"], "BJK900": ["https://www.yamaha-motor.co.th/sites/default/files/grand-filano-brown.png"], "BJKC00": ["https://www.yamaha-motor.co.th/sites/default/files/grand-filano-green.png"], "BJKD00": ["https://www.yamaha-motor.co.th/sites/default/files/grand-filano-blue.png"], "D18100": ["https://www.yamaha-motor.co.th/sites/default/files/pg1-blue.png"], "D18100A": ["https://www.yamaha-motor.co.th/sites/default/files/pg1-blue.png"], "D18100B": ["https://www.yamaha-motor.co.th/sites/default/files/pg1-red.png"], "D18100C": ["https://www.yamaha-motor.co.th/sites/default/files/pg1-brown.png"], "BBR500": ["https://www.yamaha-motor.co.th/sites/default/files/aerox-red.png"], "BBRB00": ["https://www.yamaha-motor.co.th/sites/default/files/aerox-white.png"], "BBRC00": ["https://www.yamaha-motor.co.th/sites/default/files/aerox-navy.png"], "BBRE00": ["https://www.yamaha-motor.co.th/sites/default/files/aerox-black.png"], "BBRF00": ["https://www.yamaha-motor.co.th/sites/default/files/aerox-gray.png"], "BBRG00": ["https://www.yamaha-motor.co.th/sites/default/files/aerox-blue.png"], "BWR100": ["https://www.yamaha-motor.co.th/sites/default/files/aerox-navy.png"], "BWR200": ["https://www.yamaha-motor.co.th/sites/default/files/aerox-blue.png"], "D13100": ["https://www.yamaha-motor.co.th/sites/default/files/aerox-sp-blue.png"], "BAW600": ["https://www.yamaha-motor.co.th/sites/default/files/exciter155-black.png"], "BWK100": ["https://www.yamaha-motor.co.th/sites/default/files/exciter155-navy.png"], "BWK200": ["https://www.yamaha-motor.co.th/sites/default/files/exciter155-blue.png"], "BWK300": ["https://www.yamaha-motor.co.th/sites/default/files/exciter155-green.png"], "BWK400": ["https://www.yamaha-motor.co.th/sites/default/files/exciter155-blue.png"], "B1T500": ["https://www.yamaha-motor.co.th/sites/default/files/nmax-black.png"], "BBB300": ["https://www.yamaha-motor.co.th/sites/default/files/nmax-red.png"], "BBB400": ["https://www.yamaha-motor.co.th/sites/default/files/nmax-green.png"], "BBB500": ["https://www.yamaha-motor.co.th/sites/default/files/nmax-green.png"], "BTF100": ["https://www.yamaha-motor.co.th/sites/default/files/nmax-white.png"], "BTF200": ["https://www.yamaha-motor.co.th/sites/default/files/nmax-white.png"], "BTF300": ["https://www.yamaha-motor.co.th/sites/default/files/nmax-25th.png"], "BTM100": ["https://www.yamaha-motor.co.th/sites/default/files/nmax-techmax-brown.png"], "BTM200": ["https://www.yamaha-motor.co.th/sites/default/files/nmax-techmax-gray.png"], "B1V800": ["https://www.yamaha-motor.co.th/sites/default/files/xsr155-gray.png"], "B1V900": ["https://www.yamaha-motor.co.th/sites/default/files/xsr155-blue.png"], "B1V700": ["https://www.yamaha-motor.co.th/sites/default/files/xsr155-white.png"], "BNC200": ["https://www.yamaha-motor.co.th/sites/default/files/yzf-r15-gray.png"], "BNC300": ["https://www.yamaha-motor.co.th/sites/default/files/yzf-r15-white.png"], "BNC400": ["https://www.yamaha-motor.co.th/sites/default/files/yzf-r15-blue.png"], "BNC900": ["https://www.yamaha-motor.co.th/sites/default/files/yzf-r15-blue.png"], "BNCA00": ["https://www.yamaha-motor.co.th/sites/default/files/yzf-r15-black.png"], "BNCBOO": ["https://www.yamaha-motor.co.th/sites/default/files/yzf-r15-white.png"], "B7D500": ["https://www.yamaha-motor.co.th/sites/default/files/mt15-blue.png"], "B3M500": ["https://www.yamaha-motor.co.th/sites/default/files/wr155-blue.png"], "B3MA00": ["https://www.yamaha-motor.co.th/sites/default/files/wr155-black.png"], "BKA200": ["https://www.yamaha-motor.co.th/sites/default/files/xmax-red.png"], "BKAC00": ["https://www.yamaha-motor.co.th/sites/default/files/xmax-techmax-brown.png"], "BKAT00": ["https://www.yamaha-motor.co.th/sites/default/files/xmax-black.png"], "BKAV00": ["https://www.yamaha-motor.co.th/sites/default/files/xmax-gray.png"], "BKAW00": ["https://www.yamaha-motor.co.th/sites/default/files/xmax-techmax-gray.png"], "DR9200": ["https://www.yamaha-motor.co.th/sites/default/files/xmax-black.png"], "DR9400": ["https://www.yamaha-motor.co.th/sites/default/files/xmax-25th-black.png"], "B02P00": ["https://www.yamaha-motor.co.th/sites/default/files/yzf-r3-blue.png"], "B5L600": ["https://www.yamaha-motor.co.th/sites/default/files/yzf-r3-blue.png"], "B5L700": ["https://www.yamaha-motor.co.th/sites/default/files/yzf-r3-movistar.png"], "B2XW00": ["https://www.yamaha-motor.co.th/sites/default/files/yzf-r3-blue.png"], "BRA900": ["https://www.yamaha-motor.co.th/sites/default/files/yzf-r3-blue.png"], "B08900": ["https://www.yamaha-motor.co.th/sites/default/files/mt03-blue.png"], "BEV200": ["https://www.yamaha-motor.co.th/sites/default/files/mt03-gray.png"], "B9FC00": ["https://www.yamaha-motor.co.th/sites/default/files/sr400-gray.png"], "B9FB00": ["https://www.yamaha-motor.co.th/sites/default/files/sr400-black.png"]};
+const RATES={12:1.06,18:1.06,24:1.06,36:1.09,42:1.10,48:1.10};
+
+// ===== FLAT RATE FORMULA =====
+// CT (110-160cc): (ราคา × rate% × งวด + ราคา) / งวด
+// AY (250cc+): ใช้ rate จาก BIKES[].rate (0.7083%/เดือน)
+// CT  : Flat Rate   = (เงินต้น × rate%/เดือน × งวด + เงินต้น) ÷ งวด
+// AY  : Annual Rate = (เงินต้น + เงินต้น × rate%/ปี × งวด ÷ 12) ÷ งวด
+//       rate%/ปี แปรตาม % ดาวน์: ≥15%→4.5%, ≥10%→7.0%, ≥5%→7.5%, 0%→8.0%
+function calcFlat(price, down, mo, bikeIdx){
+  const fn = price - down;
+  if(fn <= 0) return {m:0, d:0, fn:0};
+  let m;
+  const bike = (bikeIdx !== undefined) ? BIKES[bikeIdx] : null;
+  if(bike && bike.fin === 'AY'){
+    const rateYear = getAYRate(price, down, mo);  // %/ปี ตาม % ดาวน์ + จำนวนงวด
+    const interest = fn * (rateYear / 100) * (mo / 12);
+    m = (fn + interest) / mo;
+  } else {
+    const r = RATES[mo] / 100;
+    m = (fn * r * mo + fn) / mo;
+  }
+  return {m: Math.round(m), d: Math.round(m / 30), fn: fn};
+}
+
+let GS={};
+BIKES.forEach((b,i)=>{ GS[i]=[...b.gifts]; });
+
+const CC_MAP={
+  'all':  ['ทั้งหมด','110cc','125cc','150cc','155cc','160cc','250cc+','EV'],
+  'Honda':['ทั้งหมด','110cc','125cc','150cc','160cc','250cc+','EV'],
+  'Yamaha':['ทั้งหมด','125cc','155cc','250cc+'],
+  'EV':   ['ทั้งหมด']
+};
+
+let curBrand='all', curCC='ทั้งหมด', curS='', curB=null, curT=48, curL='th', sortMode=0, editIdx=null;
+const fmt=n=>Math.round(n).toLocaleString('th-TH');
+
+function isAY(i){ return BIKES[i].fin==='AY'; }
+function accentClass(i){ return isAY(i)?'ay':'ct'; }
+
+function bikeSvg(brand,cc){
+  const isH=brand==='Honda';
+  if(cc==='EV') return '<circle cx="14" cy="40" r="10" fill="#D8F5D8" stroke="#009900" stroke-width="1.5"/><circle cx="64" cy="40" r="10" fill="#D8F5D8" stroke="#009900" stroke-width="1.5"/><path d="M14 30 Q38 15 64 30" fill="#BDE8BD" stroke="#009900" stroke-width="1.5"/><path d="M38 17 Q44 8 54 7 L65 9 L67 17" fill="#9DC" stroke="#007700" stroke-width="1"/><rect x="23" y="29" width="30" height="8" rx="3" fill="#7BB"/>';
+  if(cc==='250cc+') return '<circle cx="14" cy="40" r="10" fill="#EEE" stroke="#444" stroke-width="1.5"/><circle cx="64" cy="40" r="10" fill="#EEE" stroke="#444" stroke-width="1.5"/><path d="M10 32 Q24 14 38 11 Q54 8 68 29" fill="'+(isH?'#C33':'#335')+'" stroke="#222" stroke-width="1.5"/><path d="M40 12 Q47 4 57 4 L68 6 L70 13" fill="'+(isH?'#A11':'#113')+'" stroke="#222" stroke-width="1"/><rect x="22" y="29" width="34" height="8" rx="3" fill="'+(isH?'#B22':'#224')+'"/>';
+  if(cc==='160cc'||cc==='155cc'||cc==='150cc') return '<circle cx="14" cy="40" r="10" fill="#EEE" stroke="#444" stroke-width="1.5"/><circle cx="64" cy="40" r="10" fill="#EEE" stroke="#444" stroke-width="1.5"/><path d="M11 33 Q25 17 40 14 Q55 11 68 31" fill="'+(isH?'#C44':'#446')+'" stroke="#222" stroke-width="1.5"/><path d="M42 15 Q48 7 58 7 L69 9 L71 15" fill="'+(isH?'#A22':'#224')+'" stroke="#222" stroke-width="1"/><rect x="23" y="30" width="33" height="8" rx="3" fill="'+(isH?'#B33':'#335')+'"/>';
+  return '<circle cx="14" cy="40" r="10" fill="#EEE" stroke="#555" stroke-width="1.5"/><circle cx="64" cy="40" r="10" fill="#EEE" stroke="#555" stroke-width="1.5"/><rect x="23" y="21" width="32" height="11" rx="3" fill="'+(isH?'#666':'#446')+'"/><path d="M14 30 L24 21 L54 21 L64 30" stroke="#444" stroke-width="1.5" fill="none"/><path d="M49 21 L56 13 L66 15 L67 21" fill="'+(isH?'#888':'#558')+'" stroke="#444" stroke-width="1"/><rect x="24" y="30" width="30" height="8" rx="2" fill="'+(isH?'#777':'#669')+'"/>';
+}
+
+function buildCCRow(){
+  const opts=CC_MAP[curBrand]||CC_MAP['all'];
+  document.getElementById('ccRow').innerHTML=opts.map(cc=>`<button class="cctag${cc===curCC?' on':''}" onclick="setCC('${cc}',this)">${cc}</button>`).join('');
+}
+
+function setBrand(b,btn){
+  curBrand=b; curCC='ทั้งหมด';
+  document.querySelectorAll('.btab').forEach(x=>x.classList.remove('on'));
+  btn.classList.add('on');
+  buildCCRow(); renderCards();
+}
+function setCC(cc,btn){
+  curCC=cc;
+  document.querySelectorAll('.cctag').forEach(x=>x.classList.remove('on'));
+  btn.classList.add('on'); renderCards();
+}
+function doSearch(){ curS=document.getElementById('si').value; renderCards(); }
+const SORTS=['ราคา ↑','ราคา ↓','ชื่อ A-Z'];
+function cycleSort(){ sortMode=(sortMode+1)%3; document.getElementById('sortLbl').textContent=SORTS[sortMode]; renderCards(); }
+
+function matchBike(b){
+  if(curBrand==='Honda'&&b.brand!=='Honda') return false;
+  if(curBrand==='Yamaha'&&b.brand!=='Yamaha') return false;
+  if(curBrand==='EV'&&b.cc!=='EV') return false;
+  if(curCC!=='ทั้งหมด'&&b.cc!==curCC) return false;
+  if(curS){
+    const s=curS.toLowerCase();
+    if(!b.model.toLowerCase().includes(s)&&!b.code.toLowerCase().includes(s)&&!b.colors.toLowerCase().includes(s)) return false;
+  }
+  return true;
+}
+
+
+// ===== CAROUSEL =====
+function setSlide(e,id,idx){
+  e.stopPropagation();
+  const wrap=document.getElementById(id);
+  if(!wrap) return;
+  const slides=wrap.querySelector('.c-slides');
+  const dots=wrap.querySelectorAll('.c-dot');
+  slides.style.transform=`translateX(${-idx*100}%)`;
+  dots.forEach((d,i)=>d.classList.toggle('on',i===idx));
+  wrap.dataset.idx=idx;
+}
+let slX0=0, slEl=null;
+function slStart(e,el){
+  slEl=el; slX0=(e.touches?e.touches[0].clientX:e.clientX);
+  const up=ev=>{ if(!slEl) return; slEl=null; };
+  const mv=ev=>{
+    if(!slEl) return;
+    const dx=(ev.touches?ev.touches[0].clientX:ev.clientX)-slX0;
+    if(Math.abs(dx)<30) return;
+    const dots=slEl.querySelectorAll('.c-dot');
+    const total=dots.length||1;
+    let idx=parseInt(slEl.dataset.idx||0);
+    if(dx<0 && idx<total-1) idx++;
+    else if(dx>0 && idx>0) idx--;
+    setSlide({stopPropagation:()=>{}},slEl.id,idx);
+    slEl=null;
+  };
+  document.addEventListener('mouseup',up,{once:true});
+  document.addEventListener('touchend',up,{once:true});
+  document.addEventListener('mousemove',mv,{once:true});
+  document.addEventListener('touchmove',mv,{once:true});
+}
+
+
+function makeCarousel(code, brand, cc, cardIdx){
+  const imgs = BIKE_IMGS[code] || [];
+  if(!imgs.length) return '<svg viewBox="0 0 78 52" width="94" height="62">'+bikeSvg(brand,cc)+'</svg>';
+  let slides = '';
+  let dots = '';
+  for(let si=0; si<imgs.length; si++){
+    slides += '<div class="c-slide"><img src="'+imgs[si]+'" onerror="this.style.opacity=0"></div>';
+    if(imgs.length>1) dots += '<span class="c-dot'+(si===0?' on':'')+'" data-id="sl'+cardIdx+'" data-si="'+si+'" onclick="dotClick(this)"></span>';
+  }
+  const dotsHtml = imgs.length>1 ? '<div class="c-dots">'+dots+'</div>' : '';
+  return '<div class="c-slider" id="sl'+cardIdx+'" data-idx="0" onmousedown="slStart(event,this)" ontouchstart="slStart(event,this)"><div class="c-slides">'+slides+'</div>'+dotsHtml+'</div>';
+}
+function dotClick(el){
+  setSlide({stopPropagation:function(){}}, el.dataset.id, parseInt(el.dataset.si));
+}
+
+function renderCards(){
+  const wrap=document.getElementById('cards');
+  let entries=[...BIKES.entries()];
+  if(sortMode===0) entries.sort((a,b)=>a[1].ct-b[1].ct);
+  else if(sortMode===1) entries.sort((a,b)=>b[1].ct-a[1].ct);
+  else entries.sort((a,b)=>a[1].model.localeCompare(b[1].model,'th'));
+
+  let html='', vis=0;
+  entries.forEach(([i,b])=>{
+    const show=matchBike(b);
+    if(show) vis++;
+    const ay=b.fin==='AY';
+    const defTerms = b.fin==='AY' ? b.terms : 48;
+    const {m,d}=calcFlat(b.ct,0,defTerms,i);
+    const gifts=GS[i];
+    const ghtml=gifts.length
+      ? gifts.slice(0,4).map(g=>{
+          const isI=g.startsWith('data:');
+          return `<span class="gtag" onclick="openGE(${i},event)">${isI?`<img src="${g}" style="width:14px;height:14px;border-radius:2px;object-fit:cover;flex-shrink:0">`:g.substring(0,2)}<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${isI?'รูปภาพ':g.substring(2).trim().substring(0,14)}</span></span>`;
+        }).join('')+`<span class="gadd" onclick="openGE(${i},event)">✎</span>`
+      : `<span class="gadd" onclick="openGE(${i},event)">+ เพิ่มของแถม</span>`;
+
+    html+=`<div class="card${show?' vis':''}" id="c${i}">
+      <div class="card-top" onclick="openCalc(${i})">
+        <div class="card-img">
+          ${b.cc==='EV'?'<span class="ev-tag">EV</span>':ay?'<span class="ay-tag">AY</span>':''}
+          ${makeCarousel(b.code, b.brand, b.cc, i)}
+        </div>
+        <div class="card-body">
+          <span class="bbadge ${b.brand==='Honda'?'h':'y'}">${b.brand.toUpperCase()}</span><span class="bbadge cc">${b.cc}</span>${ay?'<span class="bbadge ay">AY</span>':''}
+          <div class="cname">${b.model}</div>
+          <div class="ccode">${b.code}</div>
+          <div class="ccolors">${b.colors}</div>
+          <div class="price-row">
+            <span class="price-chip ${ay?'ay':'ct'}" id="ci${i}">ผ่อน ${fmt(d)} ฿/วัน</span>
+            <span class="price-ct">${fmt(b.ct)} ฿</span>
+            ${PROMO_DOWN[b.code]?`<span style="background:#FFF3E0;color:#C84B00;font-size:10px;font-weight:700;padding:2px 7px;border-radius:6px;border:1px solid #FFCC80">🎁 ช่วย ${fmt(PROMO_DOWN[b.code])}</span>`:''}
+          </div>
+        </div>
+      </div>
+      <div class="term-row" id="tr${i}">
+        ${(b.fin==='AY'?TERMS_AY:TERMS).map(t=>`<button class="trm${t===(b.fin==='AY'?60:48)?' on':''}" onclick="qt(${i},${t},this)">${t}งวด</button>`).join('')}
+      </div>
+      <div class="ibar ${ay?'ay-bar':'ct-bar'}" id="ib${i}">
+        <div class="ibar-l"><div class="inum" id="im${i}">${fmt(m)}</div><div class="ilbl">฿/เดือน • ${fmt(d)} ฿/วัน</div></div>
+        <button class="ibar-btn" onclick="openCalc(${i})">รายละเอียด ›</button>
+      </div>
+      <div class="gstrip${gifts.length?' show':''}" id="gi${i}">${ghtml}</div>
+    </div>`;
+  });
+  wrap.innerHTML=html;
+  document.getElementById('cnum').textContent=vis;
+}
+
+function qt(i,t,btn){
+  event.stopPropagation();
+  const ay=BIKES[i].fin==='AY';
+  document.querySelectorAll(`#tr${i} .trm`).forEach(b=>b.classList.remove('on','ay-on'));
+  btn.classList.add(ay?'ay-on':'on');
+  const {m,d}=calcFlat(BIKES[i].ct,0,t,i);
+  document.getElementById('im'+i).textContent=fmt(m);
+  document.getElementById('ib'+i).classList.add('show');
+}
+
+// CALC SHEET
+function openCalc(i){
+  curB=i; const b=BIKES[i];
+  const ay=b.fin==='AY';
+  document.getElementById('shn').textContent=b.model;
+  const shWrap=document.getElementById('shImgWrap');
+  const shImgs=BIKE_IMGS[b.code]||[];
+  if(shImgs.length){
+    const shSlides=shImgs.map((url,si)=>`<div class="c-slide" style="min-width:100%"><img src="${url}" alt="${b.model}" style="width:58px;height:44px;object-fit:contain"></div>`).join('');
+    const shDots=shImgs.length>1?`<div class="c-dots">${shImgs.map((_,si)=>`<span class="c-dot${si===0?' on':''}" onclick="setSlide(event,'shsl',${si})"></span>`).join('')}</div>`:'';
+    shWrap.innerHTML=`<div class="c-slider" id="shsl" data-idx="0" style="width:62px;height:46px" onmousedown="slStart(event,this)" ontouchstart="slStart(event,this)"><div class="c-slides" style="height:100%">${shSlides}</div>${shDots}</div>`;
+  } else {
+    shWrap.innerHTML='<svg viewBox="0 0 80 54" id="ssvg" width="52" height="38"></svg>';
+  }
+  document.getElementById('shcode').textContent=b.code;
+  document.getElementById('shb').textContent=b.brand+' '+b.cc+' • '+fmt(b.ct)+' บาท';
+  const promoBadge = PROMO_DOWN[b.code]
+    ? `<span class="fin-badge" style="background:#FFF3E0;color:#C84B00;border:1.5px solid #FFCC80;margin-left:6px">🎁 ช่วยดาวน์ ${fmt(PROMO_DOWN[b.code])} บาท</span>`
+    : '';
+  document.getElementById('finBadge').innerHTML=(ay
+    ?'<span class="fin-badge ay-badge">อยุธยาแคปิตอล (AY)</span>'
+    :'<span class="fin-badge ct-badge">คาธีลิสซิ่ง (CT)</span>')+promoBadge;
+  // color result card
+  const rc=document.getElementById('rc');
+  rc.className='rc '+(ay?'ay-rc':'ct-rc');
+  document.getElementById('sb').className='shrbtn '+(ay?'ay-btn':'ct-btn');
+  document.getElementById('di').value=0;
+  curT = (b.fin==='AY') ? 60 : 48;
+  buildTG(); buildQB(b.ct, b.code);
+  if(PROMO_DOWN[b.code]){ document.getElementById('di').value=PROMO_DOWN[b.code]; }
+  rc.classList.remove('show');
+  document.getElementById('mp').classList.remove('show');
+  document.getElementById('sb').style.display='none';
+  document.getElementById('ov').classList.add('open');
+  calc();
+}
+function closeSheet(){ document.getElementById('ov').classList.remove('open'); }
+
+function buildTG(){
+  const b=BIKES[curB], dw=parseInt(document.getElementById('di').value)||0;
+  const ay=b.fin==='AY';
+  const termList = ay ? TERMS_AY : TERMS;
+  document.getElementById('tgrid').innerHTML=termList.map(t=>{
+    const {m,d}=calcFlat(b.ct,dw,t,curB);
+    const dw2=parseInt(document.getElementById('di').value)||0;
+    const rateLabel = ay
+      ? getAYRate(b.ct, dw2, t).toFixed(2)+'%/ปี'
+      : (RATES[t]||'?')+'%/เดือน';
+    return `<button class="tgbtn${t===curT?' '+(ay?'ay-on':'ct-on'):''}" onclick="selT(${t},this)">
+      <div class="tn">${t}</div>
+      <div class="td">${fmt(d)} ฿/วัน</div>
+      <div class="tr">${rateLabel}</div>
+    </button>`;
+  }).join('');
+}
+
+function selT(t,btn){
+  curT=t;
+  const ay=BIKES[curB].fin==='AY';
+  document.querySelectorAll('.tgbtn').forEach(b=>b.classList.remove('ct-on','ay-on'));
+  btn.classList.add(ay?'ay-on':'ct-on');
+  calc();
+}
+
+function buildQB(ct, code){
+  const pcts=[0,.05,.10,.15,.20,.30];
+  let btns=pcts.map(p=>{
+    const v=Math.round(ct*p/1000)*1000;
+    return `<button class="qbtn" onclick="sd(${v})">${p===0?'ไม่ดาวน์':fmt(v)}</button>`;
+  }).join('');
+  if(code && PROMO_DOWN[code]){
+    const pd=PROMO_DOWN[code];
+    btns+=`<button class="qbtn" style="border-color:#E65100;color:#C84B00;background:#FFF3E0;font-weight:700" onclick="sd(${pd})">🎁 ช่วยดาวน์ ${fmt(pd)}</button>`;
+  }
+  document.getElementById('qb').innerHTML=btns;
+}
+function sd(v){ document.getElementById('di').value=v; calc(); }
+
+function calc(){
+  const b=BIKES[curB];
+  const dw=Math.max(0,parseInt(document.getElementById('di').value)||0);
+  const {m,d,fn}=calcFlat(b.ct,dw,curT,curB);  // pass curB as bikeIdx
+  if(fn<=0){ document.getElementById('rc').classList.remove('show'); return; }
+  const L=curL==='th';
+  const fin=b.fin;
+
+  document.getElementById('rn').textContent=fmt(m);
+  document.getElementById('rper').textContent=L?'฿/เดือน':'ဘတ်/လ';
+  document.getElementById('rv1').textContent=fmt(d)+(L?' ฿':' ဘ');
+  document.getElementById('rv2').textContent=fmt(b.ct)+(L?' ฿':' ဘ');
+  document.getElementById('rv3').textContent=fmt(dw)+(L?' ฿':' ဘ');
+  document.getElementById('rv4').textContent=fmt(fn)+(L?' ฿':' ဘ');
+  document.getElementById('rl2').textContent=L?'ราคารถ '+fin:'ราคา '+fin;
+  const displayRate = isAY(curB)
+    ? getAYRate(b.ct, dw, curT).toFixed(2)+'%/ปี'
+    : RATES[curT]+'%/เดือน';
+  document.getElementById('rcnote').textContent=L
+    ?`${fin} • ดบ. ${displayRate} × ${curT} งวด`
+    :`${fin} • ${displayRate} × ${curT}လ`;
+
+  document.getElementById('rc').classList.add('show');
+  buildMsg(b,dw,fn,m,d);
+  document.getElementById('sb').style.display='flex';
+  buildTG();
+}
+
+function buildMsg(b,dw,fn,m,d){
+  const L=curL==='th';
+  const gifts=GS[curB];
+  let gl='';
+  if(gifts.length){
+    const names=gifts.map(g=>g.startsWith('data:')?'📷รูปภาพ':g).join(' / ');
+    gl=L?`\n🎁 ของแถม: ${names}`:`\n🎁 ပေါ်ဆောင်: ${names}`;
+  }
+  let msg;
+  if(L){
+    msg=`🏍️ ${b.brand} ${b.model} (${b.cc})\nรหัสรุ่น: ${b.code}\nสี: ${b.colors}\n\nราคารถ ${b.fin}: ${fmt(b.ct)} บาท\nเงินดาวน์: ${fmt(dw)} บาท\nยอดจัดไฟแนนซ์: ${fmt(fn)} บาท\nงวด: ${curT} งวด (${b.fin} Flat Rate ${RATES[curT]}%/เดือน)\n\n💚 ผ่อน ${fmt(m)} บาท/เดือน\n   (~${fmt(d)} บาท/วัน)${gl}\n\n📍 ตลาดสังขละ โล้วเฮงหมง\n📞 061-4049944 | @LHMmotor\n🗓️ โปร 1–10 มิ.ย. 69`;
+  } else {
+    msg=`🏍️ ${b.brand} ${b.model}\nကုဒ်: ${b.code}\n\nCT ဈေး: ${fmt(b.ct)} ဘတ်\nဒေါင်: ${fmt(dw)} ဘတ်\nချေးငွေ: ${fmt(fn)} ဘတ်\n${curT}လ (${RATES[curT]}%/လ)\n\n💚 တစ်လ ${fmt(m)} ဘတ် (~${fmt(d)} ဘတ်/ရက်)${gl}\n\n📍 ဆန်ချလာ ဈေးဝင်း • လိုဝ်ဟောင်မောင်\n📞 061-4049944`;
+  }
+  document.getElementById('mt').textContent=msg;
+  document.getElementById('mp').classList.add('show');
+}
+
+function setLang(l,btn){
+  curL=l;
+  document.querySelectorAll('.lbtn').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  if(curB!==null) calc();
+}
+function copyMsg(){
+  navigator.clipboard.writeText(document.getElementById('mt').textContent).then(()=>{
+    const b=document.querySelector('.cpfab'); b.textContent='✓ คัดลอก';
+    setTimeout(()=>b.textContent='คัดลอก',2000);
+  });
+}
+function doShare(){
+  const t=document.getElementById('mt').textContent;
+  if(navigator.share) navigator.share({text:t});
+  else navigator.clipboard.writeText(t).then(()=>alert('คัดลอกแล้ว!'));
+}
+
+// GIFT EDITOR
+function openGE(i,e){
+  e.stopPropagation(); editIdx=i;
+  document.getElementById('gbn').textContent=BIKES[i].model;
+  renderGL(); document.getElementById('gov').classList.add('open');
+}
+function renderGL(){
+  const gifts=GS[editIdx];
+  document.getElementById('glist').innerHTML=gifts.length
+    ? gifts.map((g,j)=>{
+        const isI=g.startsWith('data:');
+        return `<div class="gi-item">${isI?`<img src="${g}">`:'<span style="font-size:20px">🎁</span>'}<div class="gi-nm">${isI?'รูปภาพ':g}</div><button class="gi-del" onclick="dg(${j})">✕</button></div>`;
+      }).join('')
+    : '<p style="color:#CCC;font-size:12px;text-align:center;padding:16px">ยังไม่มีของแถม</p>';
+}
+function dg(j){ GS[editIdx].splice(j,1); renderGL(); }
+function addGI(){
+  const inp=document.getElementById('gi'), v=inp.value.trim();
+  if(!v) return;
+  GS[editIdx].push('🎁 '+v); inp.value=''; renderGL();
+}
+function handleImg(e){
+  const f=e.target.files[0]; if(!f) return;
+  const r=new FileReader();
+  r.onload=ev=>{ GS[editIdx].push(ev.target.result); renderGL(); };
+  r.readAsDataURL(f);
+}
+function saveG(){ document.getElementById('gov').classList.remove('open'); renderCards(); }
+function closeGS(){ document.getElementById('gov').classList.remove('open'); }
+
+buildCCRow();
+renderCards();
+</script>
+</body>
+</html>
